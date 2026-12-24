@@ -1,0 +1,2541 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Indian students ke liye free browser tools: SSC, Railway RRB, IBPS Bank aur UPSC exam photo/signature resizer, image compressor, passport photo maker, JPG/PNG/WebP converter, image to PDF, PDF merge aur QR code generator. File browser mein hi process hoti hai, upload nahi hoti." />
+    <link rel="canonical" href="https://krishantech01-maker.github.io/student-form-tools/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Student Form Tools" />
+    <meta property="og:title" content="Student Form Tools — Exam Photo Resizer, Compressor, PDF aur QR Tools" />
+    <meta property="og:description" content="Indian students ke liye free browser tools: exam photo/signature resizer, image compressor, passport photo maker, image converter, image to PDF, PDF merge aur QR generator. File upload nahi hoti." />
+    <meta property="og:url" content="https://krishantech01-maker.github.io/student-form-tools/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Student Form Tools — Exam Photo Resizer, Compressor, PDF aur QR Tools" />
+    <meta name="twitter:description" content="SSC, Railway, Bank, UPSC form ke liye photo/signature resize aur 6 aur free tools. Sab browser mein, bina upload." />
+    <link rel="icon" href="data:," />
+    <title>Student Form Tools — Exam Photo Resizer, Compressor, PDF aur QR Tools</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <style>
+      :root{
+        --bg:#edf1f4; --card:#ffffff; --card2:#f6f9fa; --ink:#0c2233; --muted:#52697a;
+        --line:#d7e1e8; --primary:#0b6e6b; --primary-ink:#ffffff; --primary-soft:#e2f1ef;
+        --accent:#e8930c; --accent-soft:#fdf0da; --ok:#177245; --ok-soft:#e2f4e8;
+        --warn:#9a5b00; --warn-soft:#fdf0da; --bad:#b3261e; --bad-soft:#fbe7e5;
+        --stage:#dfe8ee; --shadow:0 10px 30px rgba(12,34,51,.10);
+        --radius:16px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0a151f; --card:#12222f; --card2:#0f1d29; --ink:#e9f2f6; --muted:#9db4c2;
+          --line:#24404f; --primary:#1b9e97; --primary-ink:#06231f; --primary-soft:#123b3a;
+          --accent:#f2a93b; --accent-soft:#3a2c12; --ok:#4cc38a; --ok-soft:#123527;
+          --warn:#f2b04a; --warn-soft:#3a2c12; --bad:#ff8a80; --bad-soft:#3d1a17;
+          --stage:#1a2f3f; --shadow:0 10px 30px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box}
+      [hidden]{display:none!important}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+        line-height:1.55; -webkit-font-smoothing:antialiased;
+        padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+      }
+      .wrap{max-width:1080px;margin:0 auto;padding:0 16px 56px}
+      button,input,select{font:inherit;color:inherit}
+      button{cursor:pointer}
+      :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+      .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+      /* ---------- hero ---------- */
+      .hero{padding:28px 0 18px}
+      .preview-pill{
+        display:inline-flex;align-items:center;gap:8px;background:var(--accent-soft);
+        color:var(--warn);font-weight:800;font-size:.8rem;padding:6px 12px;border-radius:999px;
+        border:1px dashed var(--accent);
+      }
+      h1{font-size:clamp(1.7rem,5.4vw,2.7rem);line-height:1.14;margin:14px 0 10px;letter-spacing:-.02em;font-weight:800}
+      h1 .hl{color:var(--primary)}
+      .hero p.lead{margin:0;max-width:640px;color:var(--muted);font-size:1.05rem;font-weight:600}
+      .trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+      .trust span{
+        display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+        padding:8px 13px;border-radius:999px;font-size:.86rem;font-weight:700;
+      }
+      .trust svg{width:16px;height:16px;stroke:var(--primary);flex:none}
+
+      /* ---------- tool card ---------- */
+      .tool{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px;margin-top:8px}
+      @media(min-width:900px){
+        .tool{display:grid;grid-template-columns:1fr 380px;gap:28px;padding:28px}
+        .tool-side{position:sticky;top:16px;align-self:start}
+      }
+      .step{margin-bottom:26px}
+      .step:last-child{margin-bottom:0}
+      .step-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+      .step-num{
+        width:28px;height:28px;flex:none;border-radius:50%;background:var(--primary);color:var(--primary-ink);
+        display:grid;place-items:center;font-weight:800;font-size:.9rem;
+      }
+      .step-head h2{font-size:1.08rem;margin:0;font-weight:800}
+      .step-head small{color:var(--muted);font-weight:600}
+
+      .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+      .seg button{
+        border:0;background:transparent;padding:12px;border-radius:10px;font-weight:800;font-size:1rem;min-height:48px;color:var(--muted);
+      }
+      .seg button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);box-shadow:0 4px 12px rgba(11,110,107,.3)}
+
+      .presets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+      @media(min-width:560px){.presets{grid-template-columns:repeat(3,1fr)}}
+      .preset{
+        text-align:left;background:var(--card2);border:2px solid var(--line);border-radius:14px;
+        padding:12px 13px;min-height:72px;display:flex;flex-direction:column;gap:2px;
+      }
+      .preset b{font-size:.98rem}
+      .preset small{color:var(--muted);font-weight:700;font-size:.78rem}
+      .preset[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft)}
+      .preset[aria-pressed="true"] small{color:var(--primary)}
+      .preset-note{margin:10px 2px 0;color:var(--muted);font-size:.88rem;font-weight:600}
+      .preset-note b{color:var(--ink)}
+
+      .custom-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+      @media(min-width:560px){.custom-grid{grid-template-columns:repeat(4,1fr)}}
+      .field label{display:block;font-size:.8rem;font-weight:800;color:var(--muted);margin-bottom:5px}
+      .field input{
+        width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--card2);
+        font-weight:700;min-height:48px;
+      }
+      .field input:focus{border-color:var(--primary);outline:none}
+
+      .drop{
+        border:2px dashed var(--primary);background:var(--primary-soft);border-radius:16px;
+        padding:26px 16px;text-align:center;cursor:pointer;transition:background .15s;
+      }
+      .drop:hover,.drop.drag{background:var(--accent-soft)}
+      .drop svg{width:40px;height:40px;stroke:var(--primary)}
+      .drop b{display:block;font-size:1.05rem;margin-top:6px}
+      .drop small{color:var(--muted);font-weight:600}
+      .file-row{display:none;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-top:10px}
+      .file-row.show{display:flex;flex-wrap:wrap}
+      .file-row>div:first-child{flex:1;min-width:150px}
+      .file-row .fname{font-weight:800;word-break:break-all;font-size:.92rem}
+      .file-row .fmeta{color:var(--muted);font-size:.82rem;font-weight:700}
+      .file-row .spacer{flex:1}
+      .btn{
+        border:1.5px solid var(--line);background:var(--card);border-radius:11px;padding:10px 14px;
+        font-weight:800;min-height:44px;display:inline-flex;align-items:center;gap:7px;justify-content:center;
+      }
+      .btn svg{width:17px;height:17px;stroke:currentColor;flex:none}
+      .btn.danger{color:var(--bad)}
+      .sample-row{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      .sample-row small{color:var(--muted);font-weight:700}
+
+      /* editor */
+      .stage-wrap{background:var(--stage);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;place-items:center}
+      .frame{
+        position:relative;width:100%;margin:0 auto;background:#fff;border-radius:6px;overflow:hidden;
+        box-shadow:0 6px 20px rgba(12,34,51,.22);touch-action:none;cursor:grab;
+      }
+      .frame:active{cursor:grabbing}
+      .frame canvas{display:block;width:100%;height:100%}
+      .frame .empty{
+        position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;
+        color:#5b7183;font-weight:700;background:repeating-conic-gradient(#f2f6f8 0% 25%,#e7eff3 0% 50%) 0 0/22px 22px;
+      }
+      .frame .empty[hidden]{display:none}
+      .guides{position:absolute;inset:0;pointer-events:none;border:2px solid rgba(11,110,107,.55);border-radius:6px}
+      .editor-tools{margin-top:14px;display:grid;gap:12px}
+      .zoom-row{display:flex;align-items:center;gap:10px}
+      .zoom-row label{font-weight:800;font-size:.9rem;white-space:nowrap}
+      .zoom-row input[type=range]{flex:1;min-height:44px;accent-color:var(--primary)}
+      .zoom-val{font-family:"IBM Plex Mono",monospace;font-weight:600;min-width:52px;text-align:right}
+      .tool-row{display:flex;flex-wrap:wrap;gap:8px}
+      .toggle[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+      .strip-fields{display:none;grid-template-columns:1fr 1fr;gap:10px}
+      .strip-fields.show{display:grid}
+      @media(max-width:480px){.strip-fields{grid-template-columns:1fr}}
+      .hint{color:var(--muted);font-size:.86rem;font-weight:600;margin:8px 2px 0}
+
+      /* result */
+      .result-box{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px}
+      .result-box h2{margin:0 0 12px;font-size:1.08rem}
+      .out-preview{display:grid;place-items:center;background:var(--stage);border-radius:12px;padding:14px;min-height:150px}
+      .out-preview img{max-width:100%;max-height:300px;border-radius:5px;box-shadow:0 6px 18px rgba(12,34,51,.22);background:#fff}
+      .out-preview .placeholder{color:var(--muted);font-weight:700;text-align:center;padding:24px 8px}
+      .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+      .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+      .stat small{display:block;color:var(--muted);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+      .stat b{font-family:"IBM Plex Mono",monospace;font-size:.95rem}
+      .stat span{display:block;color:var(--muted);font-size:.82rem;font-weight:700}
+      .verdict{margin-top:14px;border-radius:13px;padding:13px 14px;font-weight:800;display:none;gap:10px;align-items:flex-start}
+      .verdict.show{display:flex}
+      .verdict svg{width:22px;height:22px;flex:none;margin-top:1px}
+      .verdict small{display:block;font-weight:600;opacity:.85}
+      .verdict.pass{background:var(--ok-soft);color:var(--ok)}
+      .verdict.check{background:var(--warn-soft);color:var(--warn)}
+      .download{
+        width:100%;margin-top:14px;background:var(--primary);color:var(--primary-ink);border:0;border-radius:14px;
+        padding:16px;font-size:1.08rem;font-weight:800;min-height:56px;display:flex;align-items:center;justify-content:center;gap:9px;
+        box-shadow:0 8px 20px rgba(11,110,107,.32);
+      }
+      .download svg{width:21px;height:21px;stroke:currentColor}
+      .download:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+      .privacy{
+        display:flex;gap:9px;margin-top:14px;background:var(--primary-soft);border-radius:12px;padding:12px 13px;
+        font-size:.88rem;font-weight:700;
+      }
+      .privacy svg{width:19px;height:19px;stroke:var(--primary);flex:none;margin-top:1px}
+
+      .disclaimer{
+        margin-top:16px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--warn);
+        border-radius:14px;padding:13px 15px;font-weight:700;font-size:.92rem;
+      }
+      .disclaimer b{color:inherit}
+
+      /* ad placeholder */
+      .ad-slot{
+        margin:28px 0;border:2px dashed var(--line);border-radius:16px;background:var(--card2);
+        min-height:110px;display:grid;place-items:center;text-align:center;padding:22px 16px;color:var(--muted);
+      }
+      .ad-slot b{letter-spacing:.14em;font-size:.78rem;text-transform:uppercase}
+      .ad-slot small{display:block;margin-top:4px;font-weight:600}
+
+      /* content sections */
+      section.block{margin-top:36px}
+      section.block>h2{font-size:1.45rem;margin:0 0 6px;letter-spacing:-.01em}
+      section.block>p.sub{color:var(--muted);font-weight:600;margin:0 0 18px;max-width:680px}
+      .steps{display:grid;gap:12px}
+      @media(min-width:760px){.steps{grid-template-columns:repeat(2,1fr)}}
+      .step-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;gap:14px}
+      .step-card .n{
+        width:34px;height:34px;flex:none;border-radius:11px;background:var(--primary-soft);color:var(--primary);
+        display:grid;place-items:center;font-weight:800;
+      }
+      .step-card h3{margin:2px 0 4px;font-size:1rem}
+      .step-card p{margin:0;color:var(--muted);font-weight:600;font-size:.93rem}
+
+      .table-card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+      table{width:100%;border-collapse:collapse;font-size:.93rem}
+      th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
+      th{background:var(--card2);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+      tr:last-child td{border-bottom:0}
+      td.num{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+      @media(max-width:640px){
+        table,thead,tbody,tr,th,td{display:block}
+        thead{display:none}
+        tr{border-bottom:1px solid var(--line);padding:8px 0}
+        tr:last-child{border-bottom:0}
+        td{border:0;padding:4px 14px}
+        td::before{content:attr(data-l) ": ";font-weight:800;color:var(--muted);font-size:.8rem}
+        td:first-child::before{content:""}
+        td:first-child{font-weight:800;font-size:1rem;padding-top:8px}
+      }
+
+      .mistakes{display:grid;gap:12px}
+      @media(min-width:760px){.mistakes{grid-template-columns:repeat(2,1fr)}}
+      .mistake{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px 18px}
+      .mistake h3{margin:0 0 5px;font-size:1rem;display:flex;gap:9px;align-items:center}
+      .mistake h3 svg{width:19px;height:19px;stroke:var(--bad);flex:none}
+      .mistake p{margin:0;color:var(--muted);font-weight:600;font-size:.93rem}
+      .mistake p b{color:var(--ok)}
+
+      details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin-bottom:10px}
+      summary{font-weight:800;padding:14px 0;cursor:pointer;min-height:44px}
+      details p{margin:0 0 16px;color:var(--muted);font-weight:600}
+
+      footer{margin-top:40px;color:var(--muted);font-weight:600;font-size:.9rem;text-align:center}
+
+      /* sticky mobile download bar */
+      .sticky-bar{
+        position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;
+        background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(12,34,51,.14);
+        padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+        align-items:center;gap:12px;
+      }
+      .sticky-bar.show{display:flex}
+      .sticky-bar .info{font-weight:800;font-size:.9rem;line-height:1.3}
+      .sticky-bar .info small{display:block;color:var(--muted);font-weight:700}
+      .sticky-bar button{
+        margin-left:auto;background:var(--primary);color:var(--primary-ink);border:0;border-radius:12px;
+        padding:13px 20px;font-weight:800;min-height:50px;flex:none;
+      }
+      @media(min-width:900px){.sticky-bar{display:none!important}}
+      body.has-sticky{padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+      @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+      /* ---------- hub: header, hero, cards, panels ---------- */
+      :root{--navy:#0a2e44;--teal:#0b6e6b;--amber:#e8930c}
+      @media (prefers-color-scheme: dark){:root{--navy:#081c2b;--teal:#1b9e97}}
+      body:not(.tool-resizer) .sticky-bar{display:none!important}
+      body:not(.tool-resizer).has-sticky{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+      .topbar{
+        position:sticky;top:0;z-index:60;
+        background:color-mix(in srgb,var(--card) 90%,transparent);
+        -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+        border-bottom:1px solid var(--line);
+      }
+      .topbar-in{max-width:1080px;margin:0 auto;padding:10px 16px 9px}
+      .brand-row{display:flex;align-items:center;gap:11px}
+      .brand-mark{
+        width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;color:#fff;
+        background:linear-gradient(135deg,var(--teal),var(--navy));box-shadow:0 6px 16px rgba(11,110,107,.35);
+      }
+      .brand-mark svg{width:22px;height:22px;stroke:#fff}
+      .brand-name{font-weight:800;font-size:1.12rem;letter-spacing:-.01em;line-height:1.15}
+      .brand-name small{display:block;color:var(--muted);font-weight:700;font-size:.74rem}
+      .top-links{margin-left:auto;display:flex;gap:4px;align-items:center}
+      .top-links a{color:var(--muted);text-decoration:none;font-weight:800;font-size:.88rem;padding:9px 11px;border-radius:10px}
+      .top-links a:hover{color:var(--primary);background:var(--primary-soft)}
+      @media(max-width:700px){.top-links a{display:none}.top-links a.keep{display:block}}
+      @media(max-width:560px){
+        .brand-name small{display:none}
+        .brand-mark{width:34px;height:34px;border-radius:10px}
+        .tool-nav{gap:5px;margin-top:7px}
+        .tool-nav button{padding:6px 9px;font-size:.79rem;min-height:33px;gap:5px}
+        .tool-nav button svg{width:13px;height:13px}
+        .panel,section.block{scroll-margin-top:132px}
+      }
+      .tool-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+      .tool-nav button{
+        border:1.5px solid var(--line);background:var(--card);color:var(--muted);
+        padding:7px 12px;border-radius:999px;font-weight:800;font-size:.84rem;min-height:36px;
+        display:inline-flex;align-items:center;gap:6px;
+      }
+      .tool-nav button svg{width:15px;height:15px;stroke:currentColor}
+      .tool-nav button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+      .hero-panel{
+        margin-top:18px;border-radius:24px;padding:30px 26px;color:#fff;position:relative;overflow:hidden;
+        background:linear-gradient(120deg,#083b3a 0%,#0a2e44 58%,#0d3d5c 100%);
+        box-shadow:0 18px 42px rgba(10,46,68,.28);
+      }
+      .hero-panel::after{
+        content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;
+        border:44px solid rgba(255,255,255,.06);pointer-events:none;
+      }
+      .hero-panel .preview-pill{background:rgba(232,147,12,.18);color:#ffc978;border-color:rgba(232,147,12,.65);position:relative;z-index:1}
+      .hero-panel h1{color:#fff;max-width:700px;position:relative;z-index:1}
+      .hero-panel h1 .hl{color:#5fd3c8}
+      .hero-panel p.lead{color:#c7dbe6;position:relative;z-index:1}
+      .hero-panel .trust span{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22);color:#eaf4f8;position:relative;z-index:1}
+      .hero-panel .trust svg{stroke:#5fd3c8}
+      @media(max-width:560px){.hero-panel{padding:24px 19px;border-radius:20px}}
+      .cards-head{display:flex;align-items:baseline;gap:12px;margin:30px 0 14px;flex-wrap:wrap}
+      .cards-head h2{margin:0;font-size:1.4rem;letter-spacing:-.01em}
+      .cards-head p{margin:0;color:var(--muted);font-weight:600}
+      .tool-cards{display:grid;grid-template-columns:1fr;gap:12px}
+      @media(min-width:620px){.tool-cards{grid-template-columns:repeat(2,1fr)}}
+      @media(min-width:960px){.tool-cards{grid-template-columns:repeat(4,1fr)}.tool-card.featured{grid-column:span 2}}
+      .tool-card{
+        text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;
+        padding:18px;display:flex;flex-direction:column;gap:7px;min-height:150px;
+        transition:border-color .15s,transform .15s,box-shadow .15s;color:var(--ink);
+      }
+      .tool-card:hover{border-color:var(--primary);box-shadow:var(--shadow)}
+      .tool-card[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft)}
+      .tool-card .ic{
+        width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;
+        background:var(--primary-soft);color:var(--primary);
+      }
+      .tool-card .ic svg{width:23px;height:23px;stroke:currentColor}
+      .tool-card.featured .ic{background:linear-gradient(135deg,var(--teal),var(--navy));color:#fff}
+      .tool-card.featured .ic svg{stroke:#fff}
+      .tool-card b{font-size:1.04rem;line-height:1.25}
+      .tool-card small{color:var(--muted);font-weight:600;font-size:.88rem;line-height:1.45;flex:1}
+      .tool-card .go{color:var(--primary);font-weight:800;font-size:.88rem}
+      .tool-card .tag{
+        align-self:flex-start;background:var(--accent-soft);color:var(--warn);
+        font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.03em;
+      }
+      .panel{margin-top:26px;scroll-margin-top:150px}
+      .panel[hidden]{display:none!important}
+      .panel-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+      .panel-head .ic{
+        width:50px;height:50px;border-radius:15px;flex:none;display:grid;place-items:center;
+        background:linear-gradient(135deg,var(--teal),var(--navy));color:#fff;
+        box-shadow:0 8px 20px rgba(11,110,107,.30);
+      }
+      .panel-head .ic svg{width:26px;height:26px;stroke:#fff}
+      .panel-head h2{margin:1px 0 3px;font-size:1.5rem;letter-spacing:-.01em;line-height:1.2}
+      .panel-head p{margin:0;color:var(--muted);font-weight:600;max-width:640px}
+      .tcard{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px}
+      @media(min-width:900px){
+        .tcard{padding:28px}
+        .tgrid{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start}
+        .tgrid .tresult{position:sticky;top:150px}
+      }
+      .dz{
+        border:2px dashed var(--primary);background:var(--primary-soft);border-radius:16px;
+        padding:26px 16px;text-align:center;cursor:pointer;transition:background .15s;width:100%;
+      }
+      .dz:hover,.dz.drag{background:var(--accent-soft)}
+      .dz svg{width:40px;height:40px;stroke:var(--primary)}
+      .dz b{display:block;font-size:1.05rem;margin-top:6px}
+      .dz small{color:var(--muted);font-weight:600}
+      .btn-primary{
+        width:100%;background:var(--primary);color:var(--primary-ink);border:0;border-radius:14px;
+        padding:15px;font-size:1.04rem;font-weight:800;min-height:54px;
+        display:flex;align-items:center;justify-content:center;gap:9px;
+        box-shadow:0 8px 20px rgba(11,110,107,.32);text-decoration:none;
+      }
+      .btn-primary svg{width:20px;height:20px;stroke:currentColor;flex:none}
+      .btn-primary:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+      .btn-primary.amber{background:var(--amber);color:#2a1a00;box-shadow:0 8px 20px rgba(232,147,12,.35)}
+      .chip-row{display:flex;flex-wrap:wrap;gap:8px}
+      .chip{
+        border:1.5px solid var(--line);background:var(--card2);border-radius:999px;
+        padding:9px 16px;font-weight:800;min-height:44px;color:var(--muted);
+      }
+      .chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+      .field select,.field textarea{
+        width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;
+        background:var(--card2);font-weight:700;min-height:48px;color:var(--ink);
+      }
+      .field textarea{min-height:84px;resize:vertical}
+      .field select:focus,.field textarea:focus{border-color:var(--primary);outline:none}
+      .ctrl-label{display:block;font-size:.82rem;font-weight:800;color:var(--muted);margin:18px 0 8px}
+      .ctrl-label:first-child{margin-top:0}
+      .tstatus{display:none;border-radius:13px;padding:12px 14px;font-weight:700;margin-top:14px;font-size:.93rem}
+      .tstatus.show{display:block}
+      .tstatus.ok{background:var(--ok-soft);color:var(--ok)}
+      .tstatus.err{background:var(--bad-soft);color:var(--bad)}
+      .tstatus.info{background:var(--primary-soft);color:var(--primary)}
+      .preview-box{
+        display:grid;place-items:center;background:var(--stage);border-radius:14px;
+        padding:16px;min-height:190px;text-align:center;
+      }
+      .preview-box img{max-width:100%;max-height:320px;border-radius:6px;box-shadow:0 6px 18px rgba(12,34,51,.22);background:#fff}
+      .preview-box canvas{max-width:100%;height:auto;border-radius:6px;box-shadow:0 6px 18px rgba(12,34,51,.22);background:#fff}
+      .preview-box .placeholder{color:var(--muted);font-weight:700;padding:26px 8px}
+      .checker{background:repeating-conic-gradient(#f2f6f8 0% 25%,#e0eaef 0% 50%) 0 0/20px 20px!important}
+      .file-list{display:grid;gap:9px;margin-top:12px}
+      .file-item{
+        display:flex;align-items:center;gap:11px;background:var(--card2);
+        border:1px solid var(--line);border-radius:13px;padding:9px 11px;
+      }
+      .file-item img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none;background:#fff}
+      .file-item .pdf-ic{
+        width:44px;height:44px;flex:none;border-radius:8px;display:grid;place-items:center;
+        background:var(--bad-soft);color:var(--bad);font-weight:800;font-size:.72rem;
+      }
+      .file-item .fi-main{flex:1;min-width:0}
+      .file-item .fi-name{font-weight:800;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .file-item .fi-meta{color:var(--muted);font-size:.8rem;font-weight:700}
+      .icon-btn{
+        width:40px;height:40px;flex:none;border:1.5px solid var(--line);background:var(--card);
+        border-radius:10px;display:grid;place-items:center;font-weight:800;color:var(--muted);
+      }
+      .icon-btn svg{width:17px;height:17px;stroke:currentColor}
+      .icon-btn:disabled{opacity:.35;cursor:not-allowed}
+      .icon-btn.danger{color:var(--bad)}
+      .pp-frame{
+        position:relative;width:min(320px,100%);aspect-ratio:35/45;margin:0 auto;background:#fff;
+        border-radius:6px;overflow:hidden;box-shadow:0 6px 20px rgba(12,34,51,.22);
+        touch-action:none;cursor:grab;
+      }
+      .pp-frame:active{cursor:grabbing}
+      .pp-frame canvas{display:block;width:100%;height:100%}
+      .pp-frame .empty{
+        position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;
+        color:#5b7183;font-weight:700;background:repeating-conic-gradient(#f2f6f8 0% 25%,#e7eff3 0% 50%) 0 0/22px 22px;
+      }
+      .seg3{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+      .seg3 button{border:0;background:transparent;padding:11px 6px;border-radius:10px;font-weight:800;min-height:48px;color:var(--muted);font-size:.95rem}
+      .seg3 button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);box-shadow:0 4px 12px rgba(11,110,107,.3)}
+      .color-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      .color-row input[type=color]{width:100%;height:48px;border:1.5px solid var(--line);border-radius:11px;background:var(--card2);padding:5px;cursor:pointer}
+      .qr-content{
+        margin-top:12px;background:var(--card2);border:1px solid var(--line);border-radius:11px;
+        padding:10px 12px;font-size:.8rem;word-break:break-all;color:var(--muted);font-weight:600;
+      }
+      .mini-how{display:grid;gap:12px}
+      @media(min-width:760px){.mini-how{grid-template-columns:repeat(2,1fr)}}
+      @media(min-width:960px){.mini-how{grid-template-columns:repeat(3,1fr)}}
+      .mini-how .step-card{flex-direction:column;gap:8px}
+      .privacy-strip{
+        display:flex;gap:11px;align-items:flex-start;margin-top:26px;
+        background:var(--primary-soft);border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+        font-weight:700;font-size:.95rem;
+      }
+      .privacy-strip svg{width:24px;height:24px;stroke:var(--primary);flex:none;margin-top:1px}
+      section.block{scroll-margin-top:150px}
+    </style>
+  </head>
+  <body class="tool-resizer">
+    <div class="topbar">
+      <div class="topbar-in">
+        <div class="brand-row">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 15 2 2 4-4.5"/></svg></span>
+          <div class="brand-name">Student Form Tools<small>Photo · PDF · QR — sab browser mein, bina upload</small></div>
+          <nav class="top-links" aria-label="Page sections">
+            <a href="#tools">Saare Tools</a>
+            <a href="#kaise-use-karein">Kaise Use Karein</a>
+            <a href="#preset-table">Size Table</a>
+            <a class="keep" href="#faq">FAQ</a>
+          </nav>
+        </div>
+        <nav class="tool-nav" aria-label="Tool chuno" id="toolNav"></nav>
+      </div>
+    </div>
+    <main class="wrap">
+      <header class="hero-panel">
+        <h1>Form bharne ke saare tools, <span class="hl">ek hi jagah.</span></h1>
+        <p class="lead">Exam photo/signature resize, image compress, passport photo, format convert, Image to PDF, PDF merge aur QR code — cyber café jaane ki zaroorat nahi. Har tool phone par, 1 minute mein, bilkul free.</p>
+        <div class="trust">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> File upload nahi hoti</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg> Browser mein hi process</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg> Free download</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="m9 12 2 2 4-4.5"/></svg> Koi signup nahi</span>
+        </div>
+      </header>
+
+      <div class="cards-head" id="tools">
+        <h2>Apna tool chuno</h2>
+        <p>7 tools — jo chahiye us par tap karo, wahi khul jayega.</p>
+      </div>
+      <div class="tool-cards" id="toolCards"></div>
+
+      <div class="privacy-strip">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span><b>Privacy pakki:</b> har tool tumhare phone/computer ke browser ke andar chalta hai. Photo, signature, PDF — koi bhi file kisi server par upload nahi hoti.</span>
+      </div>
+
+      <!-- ============ PANEL: EXAM RESIZER (main tool) ============ -->
+      <section class="panel" id="panel-resizer" data-panel="resizer" aria-label="Exam Photo aur Signature Resizer">
+        <div class="panel-head">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg></span>
+          <div>
+            <h2>Exam Photo + Signature Resizer</h2>
+            <p>SSC, Railway RRB, IBPS Bank aur UPSC ke form ke liye photo/signature bilkul sahi pixel size aur KB range mein — ready JPG download.</p>
+          </div>
+        </div>
+
+      <div class="tool" id="tool">
+        <div class="tool-main">
+          <!-- STEP 1 -->
+          <div class="step">
+            <div class="step-head"><span class="step-num">1</span><h2>Exam aur type chuno</h2></div>
+            <div class="seg" role="group" aria-label="Photo ya signature">
+              <button type="button" id="modePhoto" aria-pressed="true">Photo</button>
+              <button type="button" id="modeSign" aria-pressed="false">Signature</button>
+            </div>
+            <div class="presets" id="presetGrid" role="group" aria-label="Exam preset"></div>
+            <div class="custom-grid" id="customGrid" hidden>
+              <div class="field"><label for="cW">Width (pixel)</label><input id="cW" type="number" min="20" max="4000" value="350" inputmode="numeric"></div>
+              <div class="field"><label for="cH">Height (pixel)</label><input id="cH" type="number" min="20" max="4000" value="450" inputmode="numeric"></div>
+              <div class="field"><label for="cMin">Min size (KB)</label><input id="cMin" type="number" min="1" max="5000" value="20" inputmode="numeric"></div>
+              <div class="field"><label for="cMax">Max size (KB)</label><input id="cMax" type="number" min="2" max="10000" value="50" inputmode="numeric"></div>
+            </div>
+            <p class="preset-note" id="presetNote"></p>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="step">
+            <div class="step-head"><span class="step-num">2</span><h2 id="uploadTitle">Apni photo chuno</h2><small>JPG, PNG ya WebP</small></div>
+            <div class="drop" id="drop" role="button" tabindex="0" aria-label="Photo ya signature file chunein">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <b>Yahan tap karke file chuno</b>
+              <small>ya file ko yahan drag karke chhodo · gallery / camera dono chalega</small>
+            </div>
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
+            <div class="file-row" id="fileRow">
+              <div>
+                <div class="fname" id="fileName">—</div>
+                <div class="fmeta" id="fileMeta">—</div>
+              </div>
+              <div class="spacer"></div>
+              <button type="button" class="btn" id="changeBtn">Badlo</button>
+              <button type="button" class="btn danger" id="removeBtn">Hatao</button>
+            </div>
+            <div class="sample-row">
+              <small>Photo paas nahi hai?</small>
+              <button type="button" class="btn" id="sampleBtn">Sample se try karo</button>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="step">
+            <div class="step-head"><span class="step-num">3</span><h2>Crop aur position set karo</h2></div>
+            <div class="stage-wrap">
+              <div class="frame" id="frame">
+                <canvas id="stage" width="600" height="760"></canvas>
+                <div class="empty" id="stageEmpty">Pehle photo chuno,<br>phir yahan crop set hoga</div>
+                <div class="guides"></div>
+              </div>
+            </div>
+            <p class="hint">Photo ko ungli / mouse se <b>drag</b> karke sahi jagah rakho. Chehra frame ke beech mein aur saaf dikhna chahiye.</p>
+            <div class="editor-tools">
+              <div class="zoom-row">
+                <label for="zoom">Zoom</label>
+                <input type="range" id="zoom" min="100" max="400" value="100" step="1" aria-label="Zoom">
+                <span class="zoom-val" id="zoomVal">100%</span>
+              </div>
+              <div class="tool-row">
+                <button type="button" class="btn" id="rotateBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>
+                  Ghumao (90°)
+                </button>
+                <button type="button" class="btn" id="centerBtn">Center karo</button>
+                <button type="button" class="btn toggle" id="stripToggle" aria-pressed="false">Naam + Date strip</button>
+                <button type="button" class="btn toggle" id="cleanToggle" aria-pressed="false" hidden>Signature saaf karo</button>
+              </div>
+              <div class="strip-fields" id="stripFields">
+                <div class="field"><label for="stripName">Naam (photo ke neeche)</label><input id="stripName" type="text" placeholder="e.g. KRISHAN KUMAR" autocomplete="name"></div>
+                <div class="field"><label for="stripDate">Photo ki date</label><input id="stripDate" type="date"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULT -->
+        <aside class="tool-side">
+          <div class="result-box">
+            <h2>4. Ready file — check karke download karo</h2>
+            <div class="out-preview" id="outPreview">
+              <div class="placeholder">Photo chunte hi ready JPG<br>yahan dikhegi</div>
+            </div>
+            <div class="stats">
+              <div class="stat"><small>Original</small><b id="origDims">—</b><span id="origSize">—</span></div>
+              <div class="stat"><small>Output JPG</small><b id="outDims">—</b><span id="outSize">—</span></div>
+            </div>
+            <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+            <button type="button" class="download" id="downloadBtn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+              JPG Download karo
+            </button>
+            <div class="privacy">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <span>Privacy pakki: tumhari photo/signature <b>sirf tumhare browser mein</b> process hoti hai. File kisi server par upload nahi hoti.</span>
+            </div>
+          </div>
+          <div class="disclaimer">
+            <b>Dhyan do:</b> Preset sirf starting point hain. Form bharne se pehle apne exam ki <b>latest official notification</b> mein photo/signature ka size aur KB zaroor verify karo — rules har saal badal sakte hain.
+          </div>
+        </aside>
+      </div>
+      </section>
+
+      <!-- ============ PANEL: IMAGE COMPRESSOR ============ -->
+      <section class="panel" id="panel-compressor" data-panel="compressor" aria-label="Image Compressor" hidden>
+        <div class="panel-head">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/><path d="m3 8 5-5M21 8l-5-5M3 16l5 5M21 16l-5 5"/></svg></span>
+          <div>
+            <h2>Image Compressor</h2>
+            <p>Photo ko 20 KB, 50 KB ya apne target KB tak chhota karo — form, WhatsApp ya email ke liye. Quality jitni ho sake bachakar rakhi jati hai.</p>
+          </div>
+        </div>
+        <div class="tcard"><div class="tgrid">
+          <div>
+            <span class="ctrl-label">1. Photo chuno</span>
+            <button type="button" class="dz" id="cmpDrop">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <b>Yahan tap karke photo chuno</b>
+              <small>ya file drag karke chhodo · JPG, PNG ya WebP</small>
+            </button>
+            <input type="file" id="cmpFile" accept="image/jpeg,image/png,image/webp" hidden>
+            <div class="sample-row"><small>Photo paas nahi hai?</small><button type="button" class="btn" id="cmpSample">Sample se try karo</button></div>
+            <span class="ctrl-label">2. Target size chuno (KB)</span>
+            <div class="chip-row" id="cmpChips" role="group" aria-label="Target KB preset">
+              <button type="button" class="chip" data-kb="20" aria-pressed="false">20 KB</button>
+              <button type="button" class="chip" data-kb="50" aria-pressed="true">50 KB</button>
+              <button type="button" class="chip" data-kb="100" aria-pressed="false">100 KB</button>
+              <button type="button" class="chip" data-kb="200" aria-pressed="false">200 KB</button>
+            </div>
+            <div class="custom-grid" style="grid-template-columns:1fr 1fr">
+              <div class="field"><label for="cmpTarget">Ya apna target (KB)</label><input id="cmpTarget" type="number" min="5" max="10000" value="50" inputmode="numeric"></div>
+              <div class="field"><label for="cmpMaxDim">Max width/height (pixel, optional)</label><input id="cmpMaxDim" type="number" min="100" max="8000" placeholder="e.g. 1200" inputmode="numeric"></div>
+            </div>
+            <p class="hint">Chhota target matlab zyada compression. Agar sirf quality se size na ghate to photo ke pixel bhi thode kam kar diye jate hain, taaki file target ke andar aa jaye.</p>
+            <div class="tstatus" id="cmpStatus" role="status" aria-live="polite"></div>
+          </div>
+          <div class="tresult">
+            <div class="preview-box" id="cmpPreview"><div class="placeholder">Photo chunte hi compressed<br>preview yahan dikhega</div></div>
+            <div class="stats">
+              <div class="stat"><small>Pehle (Original)</small><b id="cmpOrigSize">—</b><span id="cmpOrigDims">—</span></div>
+              <div class="stat"><small>Baad mein (JPG)</small><b id="cmpOutSize">—</b><span id="cmpOutDims">—</span></div>
+            </div>
+            <div class="tstatus" id="cmpVerdict" role="status" aria-live="polite"></div>
+            <button type="button" class="btn-primary" id="cmpDownload" disabled style="margin-top:14px">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+              Compressed JPG Download karo
+            </button>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- ============ PANEL: PASSPORT PHOTO ============ -->
+      <section class="panel" id="panel-passport" data-panel="passport" aria-label="Passport Photo Maker" hidden>
+        <div class="panel-head">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 19c.8-2.4 2.4-3.6 4.5-3.6s3.7 1.2 4.5 3.6"/></svg></span>
+          <div>
+            <h2>Passport Photo Maker</h2>
+            <p>35 × 45 mm passport size photo ghar baithe banao. Single photo ya print ke liye 4 / 8 copies wali sheet (4 × 6 inch) download karo.</p>
+          </div>
+        </div>
+        <div class="tcard"><div class="tgrid">
+          <div>
+            <span class="ctrl-label">1. Photo chuno</span>
+            <button type="button" class="dz" id="ppDrop">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <b>Yahan tap karke photo chuno</b>
+              <small>ya file drag karke chhodo · safed/halke background wali photo best rahegi</small>
+            </button>
+            <input type="file" id="ppFile" accept="image/jpeg,image/png,image/webp" hidden>
+            <div class="sample-row"><small>Photo paas nahi hai?</small><button type="button" class="btn" id="ppSample">Sample se try karo</button></div>
+            <span class="ctrl-label">2. Chehra frame mein set karo</span>
+            <div class="stage-wrap">
+              <div class="pp-frame" id="ppFrame">
+                <canvas id="ppStage" width="413" height="531"></canvas>
+                <div class="empty" id="ppEmpty">Pehle photo chuno,<br>phir yahan crop set hoga</div>
+                <div class="guides"></div>
+              </div>
+            </div>
+            <p class="hint">Photo ko <b>drag</b> karke chehra beech mein rakho. Sir ke upar thodi jagah chhodo, kandhe frame ke neeche tak aane chahiye.</p>
+            <div class="zoom-row" style="margin-top:10px">
+              <label for="ppZoom">Zoom</label>
+              <input type="range" id="ppZoom" min="100" max="400" value="100" step="1" aria-label="Passport photo zoom">
+              <span class="zoom-val" id="ppZoomVal">100%</span>
+            </div>
+            <div class="tool-row" style="margin-top:10px">
+              <button type="button" class="btn" id="ppRotate">Ghumao (90°)</button>
+              <button type="button" class="btn" id="ppCenter">Center karo</button>
+            </div>
+            <div class="tstatus" id="ppStatus" role="status" aria-live="polite"></div>
+          </div>
+          <div class="tresult">
+            <span class="ctrl-label">3. Print sheet mein kitni copies?</span>
+            <div class="seg" role="group" aria-label="Sheet copies">
+              <button type="button" id="ppCopies4" aria-pressed="true">4 copies</button>
+              <button type="button" id="ppCopies8" aria-pressed="false">8 copies</button>
+            </div>
+            <div class="preview-box" id="ppPreview" style="margin-top:14px"><div class="placeholder">Photo chunte hi passport<br>preview yahan dikhega</div></div>
+            <div class="stats">
+              <div class="stat"><small>Single photo</small><b>35 × 45 mm</b><span>413 × 531 px · JPG</span></div>
+              <div class="stat"><small>Print sheet</small><b id="ppSheetInfo">4 copies</b><span>4 × 6 inch · 300 DPI</span></div>
+            </div>
+            <button type="button" class="btn-primary" id="ppDownloadSingle" disabled style="margin-top:14px">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+              Single Photo Download karo
+            </button>
+            <button type="button" class="btn-primary amber" id="ppDownloadSheet" disabled style="margin-top:10px">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
+              Sheet Download karo (4 / 8 copies)
+            </button>
+            <p class="hint">Sheet ko photo paper par <b>4 × 6 inch</b> size mein print karwana, phir halki guide lines par kaat lena.</p>
+          </div>
+        </div></div>
+      </section>
+      <!-- ============ PANEL: IMAGE CONVERTER ============ -->
+      <section class="panel" id="panel-converter" data-panel="converter" aria-label="Image Converter" hidden>
+        <div class="panel-head">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13m0 0-3.5-3.5M17 7l-3.5 3.5"/><path d="M20 17H7m0 0 3.5-3.5M7 17l3.5 3.5"/></svg></span>
+          <div>
+            <h2>Image Converter</h2>
+            <p>PNG ko JPG, JPG ko PNG ya WebP — format badlo ek tap mein. Portal sirf JPG maangta hai aur tumhare paas PNG hai? Yahi tool kaam aayega.</p>
+          </div>
+        </div>
+        <div class="tcard"><div class="tgrid">
+          <div>
+            <span class="ctrl-label">1. Image chuno</span>
+            <button type="button" class="dz" id="cvDrop">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <b>Yahan tap karke image chuno</b>
+              <small>ya file drag karke chhodo · JPG, PNG ya WebP</small>
+            </button>
+            <input type="file" id="cvFile" accept="image/jpeg,image/png,image/webp" hidden>
+            <div class="sample-row"><small>Image paas nahi hai?</small><button type="button" class="btn" id="cvSample">Sample se try karo</button></div>
+            <span class="ctrl-label">2. Kis format mein badalna hai?</span>
+            <div class="seg3" role="group" aria-label="Output format">
+              <button type="button" data-fmt="jpeg" aria-pressed="true">JPG</button>
+              <button type="button" data-fmt="png" aria-pressed="false">PNG</button>
+              <button type="button" data-fmt="webp" aria-pressed="false">WebP</button>
+            </div>
+            <div id="cvQualityWrap">
+              <span class="ctrl-label">3. Quality (JPG / WebP ke liye)</span>
+              <div class="zoom-row">
+                <label for="cvQuality">Quality</label>
+                <input type="range" id="cvQuality" min="30" max="100" value="90" step="1" aria-label="Output quality">
+                <span class="zoom-val" id="cvQualityVal">90%</span>
+              </div>
+              <p class="hint">Quality zyada = saaf image, badi file. Form ke liye 85–92% sahi rehta hai. PNG mein quality setting nahi hoti, file aksar badi banti hai.</p>
+            </div>
+            <div class="tstatus" id="cvStatus" role="status" aria-live="polite"></div>
+          </div>
+          <div class="tresult">
+            <div class="preview-box" id="cvPreview"><div class="placeholder">Image chunte hi converted<br>preview yahan dikhega</div></div>
+            <div class="stats">
+              <div class="stat"><small>Original</small><b id="cvOrigSize">—</b><span id="cvOrigMeta">—</span></div>
+              <div class="stat"><small>Converted</small><b id="cvOutSize">—</b><span id="cvOutMeta">—</span></div>
+            </div>
+            <button type="button" class="btn-primary" id="cvDownload" disabled style="margin-top:14px">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+              <span id="cvDownloadLabel">JPG Download karo</span>
+            </button>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- ============ PANEL: IMAGE TO PDF ============ -->
+      <section class="panel" id="panel-img2pdf" data-panel="img2pdf" aria-label="Image to PDF" hidden>
+        <div class="panel-head">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><circle cx="7.5" cy="10" r="1.6"/><path d="m5 17 3.5-3 2.5 2 2.5-2.5"/><path d="M19 8v8m0 0 3-3m-3 3-3-3" transform="translate(-1.5 1)"/></svg></span>
+          <div>
+            <h2>Image to PDF</h2>
+            <p>Marksheet, Aadhaar, certificate ki photos ko ek hi PDF bana do — scholarship aur admission form ke liye perfect. Order upar-neeche karke set kar sakte ho.</p>
+          </div>
+        </div>
+        <div class="tcard"><div class="tgrid">
+          <div>
+            <span class="ctrl-label">1. Images chuno (ek se zyada bhi chalegi)</span>
+            <button type="button" class="dz" id="ipDrop">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <b>Yahan tap karke images chuno</b>
+              <small>ya files drag karke chhodo · JPG, PNG ya WebP · har image = ek page</small>
+            </button>
+            <input type="file" id="ipFile" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            <div class="sample-row"><small>Images paas nahi hain?</small><button type="button" class="btn" id="ipSample">2 sample images se try karo</button></div>
+            <div class="file-list" id="ipList" aria-label="Chuni hui images"></div>
+            <p class="hint" id="ipEmptyHint">Abhi koi image nahi chuni hai. Upar se images add karo, phir PDF banao.</p>
+            <div class="tstatus" id="ipStatus" role="status" aria-live="polite"></div>
+          </div>
+          <div class="tresult">
+            <span class="ctrl-label">2. Page setting</span>
+            <div class="field">
+              <label for="ipFit">A4 page par image kaise lage?</label>
+              <select id="ipFit">
+                <option value="margin" selected>A4 fit — margin ke saath (recommended)</option>
+                <option value="full">A4 full page — bina margin (kinare kat sakte hain)</option>
+                <option value="center">A4 center — chhoti image beech mein</option>
+              </select>
+            </div>
+            <div class="field" style="margin-top:10px">
+              <label for="ipOrient">Page direction</label>
+              <select id="ipOrient">
+                <option value="auto" selected>Auto — image ke hisaab se</option>
+                <option value="portrait">Hamesha khada (Portrait)</option>
+                <option value="landscape">Hamesha leta (Landscape)</option>
+              </select>
+            </div>
+            <div class="stats">
+              <div class="stat"><small>Images / Pages</small><b id="ipCount">0</b><span>har image ek page</span></div>
+              <div class="stat"><small>PDF size</small><b id="ipPdfSize">—</b><span id="ipPdfMeta">PDF banne ke baad</span></div>
+            </div>
+            <button type="button" class="btn-primary" id="ipGenerate" disabled style="margin-top:14px">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+              PDF Banao
+            </button>
+            <a class="btn-primary amber" id="ipDownload" hidden style="margin-top:10px" download="images.pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+              PDF Download karo
+            </a>
+          </div>
+        </div></div>
+      </section>
+      <!-- ============ PANEL: PDF MERGE ============ -->
+      <section class="panel" id="panel-pdfmerge" data-panel="pdfmerge" aria-label="PDF Merge" hidden>
+        <div class="panel-head">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/><path d="M12 8v8m0 0 3-3m-3 3-3-3"/></svg></span>
+          <div>
+            <h2>PDF Merge</h2>
+            <p>Alag-alag PDF files ko ek hi PDF mein jodo — documents ek saath upload karne ke liye. Order badalna ho to upar-neeche wale button use karo.</p>
+          </div>
+        </div>
+        <div class="tcard"><div class="tgrid">
+          <div>
+            <span class="ctrl-label">1. PDF files chuno (kam se kam 2)</span>
+            <button type="button" class="dz" id="pmDrop">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <b>Yahan tap karke PDF chuno</b>
+              <small>ya files drag karke chhodo · sirf PDF files</small>
+            </button>
+            <input type="file" id="pmFile" accept="application/pdf,.pdf" multiple hidden>
+            <div class="sample-row"><small>PDF paas nahi hai?</small><button type="button" class="btn" id="pmSample">2 sample PDF se try karo</button></div>
+            <div class="file-list" id="pmList" aria-label="Chuni hui PDF files"></div>
+            <p class="hint" id="pmEmptyHint">Abhi koi PDF nahi chuni hai. Password wali (locked) PDF merge nahi hogi — pehle uska password hatao.</p>
+            <div class="tstatus" id="pmStatus" role="status" aria-live="polite"></div>
+          </div>
+          <div class="tresult">
+            <span class="ctrl-label">2. Merge karo</span>
+            <div class="stats" style="margin-top:0">
+              <div class="stat"><small>PDF files</small><b id="pmCount">0</b><span id="pmPages">kul 0 pages</span></div>
+              <div class="stat"><small>Merged PDF</small><b id="pmOutSize">—</b><span id="pmOutMeta">merge ke baad</span></div>
+            </div>
+            <button type="button" class="btn-primary" id="pmMerge" disabled style="margin-top:14px">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/><path d="M12 8v8m0 0 3-3m-3 3-3-3"/></svg>
+              PDF Merge karo
+            </button>
+            <a class="btn-primary amber" id="pmDownload" hidden style="margin-top:10px" download="merged.pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+              Merged PDF Download karo
+            </a>
+            <p class="hint">Files isi order mein judengi jis order mein list mein dikh rahi hain.</p>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- ============ PANEL: QR GENERATOR ============ -->
+      <section class="panel" id="panel-qr" data-panel="qr" aria-label="QR Code Generator" hidden>
+        <div class="panel-head">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg></span>
+          <div>
+            <h2>QR Code Generator</h2>
+            <p>Link, WhatsApp chat ya UPI payment ke liye QR banao aur PNG download karo — shop counter, poster ya form ke liye. Details tum khud bharoge, kuch pehle se bhara nahi hai.</p>
+          </div>
+        </div>
+        <div class="tcard"><div class="tgrid">
+          <div>
+            <span class="ctrl-label">1. QR kis ke liye hai?</span>
+            <div class="seg3" role="group" aria-label="QR type">
+              <button type="button" data-qrtype="text" aria-pressed="true">Link / Text</button>
+              <button type="button" data-qrtype="whatsapp" aria-pressed="false">WhatsApp</button>
+              <button type="button" data-qrtype="upi" aria-pressed="false">UPI Payment</button>
+            </div>
+
+            <div id="qrTextFields">
+              <span class="ctrl-label">2. Link ya text likho</span>
+              <div class="field">
+                <label for="qrText">Website link / text</label>
+                <textarea id="qrText" placeholder="e.g. https://example.com ya koi message"></textarea>
+              </div>
+            </div>
+
+            <div id="qrWaFields" hidden>
+              <span class="ctrl-label">2. WhatsApp number bharo</span>
+              <div class="custom-grid" style="grid-template-columns:110px 1fr;margin-top:0">
+                <div class="field"><label for="qrWaCode">Country code</label><input id="qrWaCode" type="text" value="91" inputmode="numeric" autocomplete="tel-country-code"></div>
+                <div class="field"><label for="qrWaNumber">WhatsApp number</label><input id="qrWaNumber" type="tel" placeholder="Apna 10-digit number" inputmode="numeric" autocomplete="tel-national"></div>
+              </div>
+              <div class="field" style="margin-top:10px">
+                <label for="qrWaMsg">Pehla message (optional)</label>
+                <input id="qrWaMsg" type="text" placeholder="e.g. Namaste, mujhe jaankari chahiye">
+              </div>
+              <p class="hint">QR scan karte hi tumhare number par WhatsApp chat khul jayegi, message pehle se likha milega.</p>
+            </div>
+
+            <div id="qrUpiFields" hidden>
+              <span class="ctrl-label">2. Apni UPI details bharo</span>
+              <div class="field">
+                <label for="qrUpiId">UPI ID (VPA)</label>
+                <input id="qrUpiId" type="text" placeholder="e.g. name@bank" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="custom-grid" style="grid-template-columns:1fr 1fr">
+                <div class="field"><label for="qrUpiName">Naam (optional)</label><input id="qrUpiName" type="text" placeholder="Payment lene wale ka naam"></div>
+                <div class="field"><label for="qrUpiAmount">Amount ₹ (optional)</label><input id="qrUpiAmount" type="number" min="1" step="any" placeholder="Khali chhodo to payer bharega" inputmode="decimal"></div>
+              </div>
+              <div class="field" style="margin-top:10px">
+                <label for="qrUpiNote">Note (optional)</label>
+                <input id="qrUpiNote" type="text" placeholder="e.g. Fees payment">
+              </div>
+              <p class="hint">UPI ID galat bhar di to payment galat jagah ja sakta hai — download se pehle apne UPI app se khud scan karke check zaroor karo.</p>
+            </div>
+
+            <span class="ctrl-label">3. Size aur rang</span>
+            <div class="custom-grid" style="grid-template-columns:1fr 1fr;margin-top:0">
+              <div class="field">
+                <label for="qrSize">PNG size</label>
+                <select id="qrSize">
+                  <option value="256">256 × 256 px (chhota)</option>
+                  <option value="512" selected>512 × 512 px (normal)</option>
+                  <option value="1024">1024 × 1024 px (print ke liye)</option>
+                </select>
+              </div>
+              <div class="color-row">
+                <div class="field"><label for="qrFg">QR ka rang</label><input id="qrFg" type="color" value="#0c2233"></div>
+                <div class="field"><label for="qrBg">Background</label><input id="qrBg" type="color" value="#ffffff"></div>
+              </div>
+            </div>
+            <p class="hint">Gehra QR + halka background sabse achha scan hota hai. Bahut halka rang mat rakho.</p>
+            <div class="tstatus" id="qrStatus" role="status" aria-live="polite"></div>
+          </div>
+          <div class="tresult">
+            <span class="ctrl-label">Preview</span>
+            <div class="preview-box" id="qrPreview"><div class="placeholder">Details bharte hi QR<br>yahan ban jayega</div></div>
+            <div class="qr-content mono" id="qrContent" hidden></div>
+            <button type="button" class="btn-primary" id="qrDownload" disabled style="margin-top:14px">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+              QR PNG Download karo
+            </button>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="block" id="kaise-use-karein">
+        <h2>Photo / signature resize kaise karein?</h2>
+        <p class="sub">Cyber café jaane ki zaroorat nahi. Phone se hi 4 step mein exam-ready JPG taiyaar ho jayegi.</p>
+        <div class="steps">
+          <div class="step-card"><span class="n">1</span><div><h3>Exam preset chuno</h3><p>Photo ya Signature select karke SSC, Railway RRB, IBPS Bank ya UPSC ka preset chuno. Agar notification mein alag size diya hai to <b>Custom</b> mein khud width, height aur KB bhar do.</p></div></div>
+          <div class="step-card"><span class="n">2</span><div><h3>Photo upload karo</h3><p>Gallery se saaf, recent photo chuno. Signature ke liye safed kagaz par kaale/neele pen se sign karke uski photo lo. File browser mein hi rehti hai, kahin upload nahi hoti.</p></div></div>
+          <div class="step-card"><span class="n">3</span><div><h3>Crop set karo</h3><p>Photo ko drag karke chehra beech mein rakho, zoom se size theek karo. Kuch exams mein photo ke neeche naam aur date chahiye hoti hai — uske liye <b>Naam + Date strip</b> on kar do.</p></div></div>
+          <div class="step-card"><span class="n">4</span><div><h3>Check karke download karo</h3><p>Tool khud file ko target KB range ke andar compress karta hai. Green <b>“Pass”</b> message aaye to JPG download karke seedha form mein laga do.</p></div></div>
+        </div>
+      </section>
+
+      <section class="block" id="baaki-tools">
+        <h2>Baaki tools kaise use karein?</h2>
+        <p class="sub">Har tool ek hi pattern par chalta hai: file chuno, setting set karo, download karo. Sab kuch browser mein hota hai.</p>
+        <div class="mini-how">
+          <div class="step-card"><span class="n">1</span><div><h3>Image Compressor</h3><p>Photo chuno aur target KB select karo (20/50/100/200 ya apna). Tool quality adjust karke file target ke andar le aata hai aur pehle/baad ka size dikhata hai.</p></div></div>
+          <div class="step-card"><span class="n">2</span><div><h3>Passport Photo Maker</h3><p>Photo ko 35 × 45 mm frame mein drag/zoom se set karo. Single photo ya 4/8 copies wali 4 × 6 inch print sheet download karo.</p></div></div>
+          <div class="step-card"><span class="n">3</span><div><h3>Image Converter</h3><p>Image chuno, JPG/PNG/WebP mein se format select karo aur quality set karke download karo. PNG se JPG banana form ke liye sabse zyada kaam aata hai.</p></div></div>
+          <div class="step-card"><span class="n">4</span><div><h3>Image to PDF</h3><p>Ek se zyada images add karo, upar-neeche button se order set karo, A4 fit chuno aur ek hi PDF download karo.</p></div></div>
+          <div class="step-card"><span class="n">5</span><div><h3>PDF Merge</h3><p>Do ya zyada PDF add karo, order set karo aur merge karke ek PDF download karo. Password wali PDF pehle unlock karni hogi.</p></div></div>
+          <div class="step-card"><span class="n">6</span><div><h3>QR Code Generator</h3><p>Link/text, WhatsApp number ya apni UPI details bharo, size/rang chuno aur QR ki PNG download karo. UPI QR ko pehle khud scan karke check karo.</p></div></div>
+        </div>
+      </section>
+
+      <section class="block" id="preset-table">
+        <h2>Exam-wise photo &amp; signature size (preset)</h2>
+        <p class="sub">Ye aam taur par maange jaane wale size hain. Apni notification se milan karna mat bhoolna.</p>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Exam</th><th>Type</th><th>Size (pixel)</th><th>File size</th><th>Note</th></tr></thead>
+            <tbody id="presetTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block" id="galtiyan">
+        <h2>Photo reject hone ki aam galtiyan</h2>
+        <p class="sub">Form reject ya correction window ka jhanjhat — aksar inhi chhoti galtiyon se hota hai.</p>
+        <div class="mistakes">
+          <div class="mistake"><h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>KB range se bahar file</h3><p>Photo 50 KB se badi ya 20 KB se chhoti ho to portal upload hi nahi leta. <b>Is tool se file apne aap range ke andar aa jati hai.</b></p></div>
+          <div class="mistake"><h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Purani ya dhundli photo</h3><p>3 mahine se purani, selfie-style ya blur photo par objection lag sakta hai. <b>Recent, saaf, seedhi photo</b> lagao jisme chehra saaf dikhe.</p></div>
+          <div class="mistake"><h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Signature mein capital letters</h3><p>Kayi exams (jaise IBPS) mein sirf bade aksharon wala signature accept nahi hota. <b>Apna aam wala running signature</b> hi lagao, safed kagaz par.</p></div>
+          <div class="mistake"><h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Naam-date strip bhoolna</h3><p>SSC jaise kuch forms mein photo par naam aur date chahiye hoti hai. Notification mein likha ho to <b>strip on karke</b> naam-date add kar do.</p></div>
+          <div class="mistake"><h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Galat background / topi-chashma</h3><p>Rang-biranga background, cap ya dark chashma objection ki wajah banta hai. <b>Safed ya halke background</b> ke saamne, bina cap ke photo lo.</p></div>
+          <div class="mistake"><h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>PNG file upload karna</h3><p>Zyadatar portals sirf JPG/JPEG lete hain. <b>Ye tool hamesha JPG deta hai</b>, chahe tum PNG hi kyun na chuno.</p></div>
+        </div>
+      </section>
+
+      <section class="block" id="faq">
+        <h2>Aksar poochhe jaane wale sawaal</h2>
+        <p class="sub">Photo size, KB aur privacy se jude sawaalon ke seedhe jawab.</p>
+        <details><summary>Photo ko 20 KB se 50 KB ke beech kaise karun?</summary><p>Upar SSC ya IBPS ka photo preset chuno aur apni photo lagao. Tool quality ko apne aap adjust karke file ko 20–50 KB ke beech le aata hai. Green “Pass” message dikhe to samjho file ready hai.</p></details>
+        <details><summary>Kya meri photo kisi server par upload hoti hai?</summary><p>Nahi. Poora process tumhare phone/computer ke browser ke andar hota hai. File internet par kahin nahi jaati, isliye signature jaisi private cheez ke liye bhi ye surakshit hai.</p></details>
+        <details><summary>Mere exam ka size preset mein nahi hai, kya karun?</summary><p>Custom preset chuno aur notification mein diye gaye width, height (pixel) aur min–max KB khud bhar do. Tool usi hisaab se JPG bana dega.</p></details>
+        <details><summary>Signature ki photo kaise lun taaki saaf aaye?</summary><p>Safed kagaz par kaale ya gehre neele pen se sign karo, achhi roshni mein seedhi photo lo, phir yahan crop karke “Signature saaf karo” on kar do — background safed aur sign gehra ho jayega.</p></details>
+        <details><summary>Output file kis format mein milti hai?</summary><p>Exam resizer hamesha JPG deta hai, jo lagbhag har exam portal (SSC, RRB, IBPS, UPSC, state PSC) par accept hota hai. Baaki tools mein format tool ke hisaab se hota hai — converter mein tum khud JPG/PNG/WebP chunte ho.</p></details>
+        <details><summary>Photo ko 50 KB tak compress kaise karun?</summary><p>Upar Image Compressor kholo, photo chuno aur 50 KB wala preset select karo. Tool quality apne aap adjust karke file 50 KB ke andar le aayega. 20, 100, 200 KB ke preset aur apna custom target bhi hai.</p></details>
+        <details><summary>Passport size photo ghar par kaise banau?</summary><p>Passport Photo Maker mein safed/halke background wali photo lagao, chehra frame ke beech mein set karo. Single 35 × 45 mm photo ya 4/8 copies wali print sheet download karke photo paper par print karwa sakte ho.</p></details>
+        <details><summary>Documents ki photo ko ek PDF kaise banau?</summary><p>Image to PDF tool mein saari document photos add karo, order set karo aur “PDF Banao” dabao. Agar documents pehle se alag-alag PDF mein hain to PDF Merge tool se unhe ek PDF mein jod do.</p></details>
+        <details><summary>WhatsApp ya UPI ka QR code kaise banau?</summary><p>QR Code Generator mein WhatsApp ya UPI Payment select karke apni details bharo — number/UPI ID tum khud bharoge, kuch pehle se bhara nahi hota. QR ki PNG download karke poster ya counter par laga sakte ho. UPI QR ko istemal se pehle apne UPI app se scan karke zaroor check karo.</p></details>
+        <details><summary>Kya ye saare tools sach mein free hain aur file kahin jaati hai?</summary><p>Haan, saare tools browser mein chalte hain aur file kisi server par upload nahi hoti. Isi liye badi files par thoda time lag sakta hai — process tumhare phone ki speed par nirbhar hai.</p></details>
+      </section>
+
+      <footer>
+        <p>Student Form Tools — exam photo/signature resizer, image compressor, passport photo maker, image converter, image to PDF, PDF merge aur QR generator.<br>Preset sirf shuruaati madad ke liye hain — final size hamesha apne exam ki latest official notification se verify karo.</p>
+        <nav aria-label="Site pages" style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-weight:700">
+          <a href="about.html">About</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+      </footer>
+    </main>
+
+    <div class="sticky-bar" id="stickyBar">
+      <div class="info"><span id="stickyInfo">Ready hai</span><small id="stickySub">JPG download karo</small></div>
+      <button type="button" id="stickyDownload">Download JPG</button>
+    </div>
+
+    <script>
+    (function(){
+      "use strict";
+      var PRESETS = {
+        photo: [
+          {id:"ssc",   name:"SSC",        exam:"SSC (CGL / CHSL / GD)", w:350, h:450, minKB:20, maxKB:50,  note:"3.5 × 4.5 cm photo, 20–50 KB. Naam-date strip aksar maangi jati hai."},
+          {id:"rrb",   name:"Railway RRB",exam:"Railway RRB (NTPC / ALP)", w:350, h:450, minKB:30, maxKB:70, note:"35 × 45 mm photo, aam taur par 30–70 KB."},
+          {id:"ibps",  name:"IBPS / Bank",exam:"IBPS / Bank (PO / Clerk)", w:200, h:230, minKB:20, maxKB:50, note:"4.5 × 3.5 cm photo, 200 × 230 pixel, 20–50 KB."},
+          {id:"upsc",  name:"UPSC",       exam:"UPSC (Civil Services)", w:600, h:600, minKB:20, maxKB:300, note:"Square photo (350–1000 pixel), 20–300 KB. Chehra beech mein rakho."},
+          {id:"custom",name:"Custom",     exam:"Custom size", w:350, h:450, minKB:20, maxKB:50, note:"Notification mein diya size khud bharo."}
+        ],
+        signature: [
+          {id:"ssc",   name:"SSC",        exam:"SSC (CGL / CHSL / GD)", w:400, h:200, minKB:10, maxKB:20,  note:"4 × 2 cm signature, 10–20 KB."},
+          {id:"rrb",   name:"Railway RRB",exam:"Railway RRB (NTPC / ALP)", w:500, h:200, minKB:10, maxKB:40, note:"50 × 20 mm signature, aam taur par 10–40 KB."},
+          {id:"ibps",  name:"IBPS / Bank",exam:"IBPS / Bank (PO / Clerk)", w:140, h:60,  minKB:10, maxKB:20, note:"140 × 60 pixel signature, 10–20 KB. Sirf capital letters wala sign mat lagao."},
+          {id:"upsc",  name:"UPSC",       exam:"UPSC (Civil Services)", w:600, h:600, minKB:20, maxKB:300, note:"Square frame (350–1000 pixel), 20–300 KB. Signature beech mein rakho."},
+          {id:"custom",name:"Custom",     exam:"Custom size", w:400, h:200, minKB:10, maxKB:20, note:"Notification mein diya size khud bharo."}
+        ]
+      };
+
+      var state = {
+        mode:"photo", presetId:"ssc",
+        img:null, imgW:0, imgH:0, fileName:"", fileSize:0, isSample:false,
+        zoom:1, panX:0.5, panY:0.5, rotation:0,
+        strip:false, clean:false,
+        outBlob:null, outURL:null, outName:"photo.jpg", processToken:0
+      };
+
+      function $(id){return document.getElementById(id);}
+      var els = {
+        modePhoto:$("modePhoto"), modeSign:$("modeSign"), grid:$("presetGrid"),
+        customGrid:$("customGrid"), note:$("presetNote"),
+        cW:$("cW"), cH:$("cH"), cMin:$("cMin"), cMax:$("cMax"),
+        drop:$("drop"), fileInput:$("fileInput"), fileRow:$("fileRow"),
+        fileName:$("fileName"), fileMeta:$("fileMeta"),
+        frame:$("frame"), stage:$("stage"), stageEmpty:$("stageEmpty"),
+        zoom:$("zoom"), zoomVal:$("zoomVal"),
+        stripToggle:$("stripToggle"), stripFields:$("stripFields"),
+        stripName:$("stripName"), stripDate:$("stripDate"),
+        cleanToggle:$("cleanToggle"),
+        outPreview:$("outPreview"), origDims:$("origDims"), origSize:$("origSize"),
+        outDims:$("outDims"), outSize:$("outSize"), verdict:$("verdict"),
+        downloadBtn:$("downloadBtn"), uploadTitle:$("uploadTitle"),
+        stickyBar:$("stickyBar"), stickyInfo:$("stickyInfo"), stickySub:$("stickySub")
+      };
+
+      function fmtKB(bytes){
+        if(!bytes && bytes!==0) return "—";
+        var kb = bytes/1024;
+        return (kb>=100 ? Math.round(kb) : kb.toFixed(1)) + " KB";
+      }
+      function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
+
+      function currentPreset(){
+        var list = PRESETS[state.mode];
+        for(var i=0;i<list.length;i++) if(list[i].id===state.presetId) return list[i];
+        return list[0];
+      }
+      function target(){
+        var p = currentPreset();
+        if(p.id==="custom"){
+          var w=clamp(parseInt(els.cW.value,10)||350,20,4000);
+          var h=clamp(parseInt(els.cH.value,10)||450,20,4000);
+          var mn=clamp(parseInt(els.cMin.value,10)||1,1,5000);
+          var mx=clamp(parseInt(els.cMax.value,10)||50,2,10000);
+          if(mx<=mn) mx=mn+1;
+          return {w:w,h:h,minKB:mn,maxKB:mx};
+        }
+        return {w:p.w,h:p.h,minKB:p.minKB,maxKB:p.maxKB};
+      }
+      function stripHeight(outH){ return state.strip && state.mode==="photo" ? Math.round(outH*0.20) : 0; }
+
+      /* ---------- preset UI ---------- */
+      function renderPresets(){
+        els.grid.innerHTML="";
+        PRESETS[state.mode].forEach(function(p){
+          var b=document.createElement("button");
+          b.type="button"; b.className="preset";
+          b.setAttribute("aria-pressed", p.id===state.presetId ? "true":"false");
+          var spec = p.id==="custom" ? "Apna size bharo" : (p.w+" × "+p.h+" px · "+p.minKB+"–"+p.maxKB+" KB");
+          b.innerHTML="<b></b><small></small>";
+          b.querySelector("b").textContent=p.name;
+          b.querySelector("small").textContent=spec;
+          b.addEventListener("click",function(){
+            state.presetId=p.id;
+            if(p.id==="custom"){
+              var d = state.mode==="photo" ? {w:350,h:450,mn:20,mx:50} : {w:400,h:200,mn:10,mx:20};
+              els.cW.value=d.w; els.cH.value=d.h; els.cMin.value=d.mn; els.cMax.value=d.mx;
+            }
+            renderPresets(); refresh();
+          });
+          els.grid.appendChild(b);
+        });
+        var p=currentPreset(), t=target();
+        els.customGrid.hidden = p.id!=="custom";
+        els.note.innerHTML = "<b>"+p.exam+" "+(state.mode==="photo"?"photo":"signature")+":</b> "+p.note+
+          " Output <b class='mono'>"+t.w+" × "+t.h+" px</b>, <b class='mono'>"+t.minKB+"–"+t.maxKB+" KB</b> JPG milega.";
+      }
+
+      function setMode(mode){
+        state.mode=mode;
+        els.modePhoto.setAttribute("aria-pressed", mode==="photo"?"true":"false");
+        els.modeSign.setAttribute("aria-pressed", mode==="signature"?"true":"false");
+        els.uploadTitle.textContent = mode==="photo" ? "Apni photo chuno" : "Signature ki photo chuno";
+        els.stripToggle.hidden = mode!=="photo";
+        els.cleanToggle.hidden = mode!=="signature";
+        if(mode!=="photo"){ els.stripFields.classList.remove("show"); }
+        else if(state.strip){ els.stripFields.classList.add("show"); }
+        renderPresets(); refresh();
+      }
+      els.modePhoto.addEventListener("click",function(){setMode("photo");});
+      els.modeSign.addEventListener("click",function(){setMode("signature");});
+      ["cW","cH","cMin","cMax"].forEach(function(id){
+        els[id].addEventListener("input",function(){ renderPresetsNoteOnly(); refresh(); });
+      });
+      function renderPresetsNoteOnly(){
+        var p=currentPreset(), t=target();
+        els.note.innerHTML = "<b>"+p.exam+" "+(state.mode==="photo"?"photo":"signature")+":</b> "+p.note+
+          " Output <b class='mono'>"+t.w+" × "+t.h+" px</b>, <b class='mono'>"+t.minKB+"–"+t.maxKB+" KB</b> JPG milega.";
+      }
+
+      /* ---------- drawing ---------- */
+      function effDims(){
+        var swapped = state.rotation%180!==0;
+        return swapped ? {w:state.imgH,h:state.imgW} : {w:state.imgW,h:state.imgH};
+      }
+      function drawScene(ctx,W,H){
+        var t=target(), sh=stripHeight(t.h);
+        var imgH = H - (sh? Math.round(H*sh/t.h):0);
+        ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,W,H);
+        if(state.img){
+          var eff=effDims();
+          var scale=Math.max(W/eff.w, imgH/eff.h)*state.zoom;
+          var dispW=eff.w*scale, dispH=eff.h*scale;
+          var dx=-(dispW-W)*state.panX, dy=-(dispH-imgH)*state.panY;
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0,0,W,imgH); ctx.clip();
+          if(state.clean && state.mode==="signature"){
+            try{ ctx.filter="grayscale(1) contrast(1.7) brightness(1.12)"; }catch(e){}
+          }
+          ctx.translate(dx+dispW/2, dy+dispH/2);
+          ctx.rotate(state.rotation*Math.PI/180);
+          ctx.drawImage(state.img, -state.imgW*scale/2, -state.imgH*scale/2, state.imgW*scale, state.imgH*scale);
+          ctx.restore();
+          try{ ctx.filter="none"; }catch(e){}
+        }
+        if(sh){
+          var sy=imgH, sH=H-imgH;
+          ctx.fillStyle="#ffffff"; ctx.fillRect(0,sy,W,sH);
+          ctx.fillStyle="#0c2233"; ctx.fillRect(0,sy,W,Math.max(1,H*0.004));
+          var name=(els.stripName.value||"").trim().toUpperCase();
+          var dateStr="";
+          if(els.stripDate.value){
+            var d=new Date(els.stripDate.value+"T00:00:00");
+            if(!isNaN(d)) dateStr=("0"+d.getDate()).slice(-2)+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+d.getFullYear();
+          }
+          ctx.fillStyle="#111111"; ctx.textAlign="center"; ctx.textBaseline="middle";
+          var lines=[];
+          if(name) lines.push(name);
+          if(dateStr) lines.push(dateStr);
+          if(!lines.length) lines.push("NAAM · DATE");
+          var fs=sH/(lines.length===2?2.9:1.9);
+          lines.forEach(function(line,i){
+            var size=fs;
+            ctx.font="700 "+size+"px Manrope, Arial, sans-serif";
+            while(ctx.measureText(line).width>W*0.92 && size>6){
+              size-=1; ctx.font="700 "+size+"px Manrope, Arial, sans-serif";
+            }
+            var y = sy + sH*(lines.length===2 ? (i===0?0.30:0.72) : 0.52);
+            ctx.fillText(line, W/2, y);
+          });
+        }
+      }
+
+      function layoutFrame(){
+        var t=target(), aspect=t.w/t.h;
+        els.frame.style.aspectRatio = t.w+" / "+t.h;
+        els.frame.style.maxWidth = aspect<1 ? Math.round(500*aspect)+"px" : "100%";
+        var w=els.frame.clientWidth||320, h=w/aspect;
+        var dpr=Math.min(window.devicePixelRatio||1,2);
+        els.stage.width=Math.round(w*dpr); els.stage.height=Math.round(h*dpr);
+        var ctx=els.stage.getContext("2d");
+        ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+        drawScene(ctx, els.stage.width, els.stage.height);
+        els.stageEmpty.hidden = !!state.img;
+        els.stageEmpty.innerHTML = state.mode==="photo"
+          ? "Pehle photo chuno,<br>phir yahan crop set hoga"
+          : "Pehle signature ki photo chuno,<br>phir yahan crop set hoga";
+      }
+
+      /* ---------- compression to KB range ---------- */
+      function canvasBlob(canvas,q){
+        return new Promise(function(res){ canvas.toBlob(res,"image/jpeg",q); });
+      }
+      function padJpeg(blob,targetBytes){
+        return blob.arrayBuffer().then(function(buf){
+          var src=new Uint8Array(buf);
+          if(src.length>=targetBytes || src[0]!==0xFF || src[1]!==0xD8) return blob;
+          var need=targetBytes-src.length, parts=[src.slice(0,2)], remaining=need;
+          while(remaining>0){
+            var payload=Math.min(remaining-4,65531);
+            if(payload<0){ payload=0; }
+            var segLen=payload+2;
+            var seg=new Uint8Array(2+segLen);
+            seg[0]=0xFF; seg[1]=0xFE; seg[2]=(segLen>>8)&0xFF; seg[3]=segLen&0xFF;
+            for(var i=0;i<payload;i++) seg[4+i]=0x20;
+            parts.push(seg);
+            remaining-=seg.length;
+            if(seg.length<=4 && remaining>0) break;
+          }
+          parts.push(src.slice(2));
+          return new Blob(parts,{type:"image/jpeg"});
+        });
+      }
+      function compress(canvas,minBytes,maxBytes){
+        return canvasBlob(canvas,0.92).then(function(first){
+          if(first.size>maxBytes){
+            var lo=0.05, hi=0.92, best=null, chain=Promise.resolve();
+            var step=function(){
+              var mid=(lo+hi)/2;
+              return canvasBlob(canvas,mid).then(function(b){
+                if(b.size<=maxBytes){ best=b; lo=mid; } else { hi=mid; }
+              });
+            };
+            for(var i=0;i<11;i++){ chain=chain.then(step); }
+            return chain.then(function(){
+              if(best) return best;
+              return canvasBlob(canvas,0.05);
+            });
+          }
+          if(first.size<minBytes){
+            return canvasBlob(canvas,0.98).then(function(bigger){
+              var chosen = bigger.size<=maxBytes ? bigger : first;
+              if(chosen.size<minBytes){
+                var padTo=Math.min(minBytes+512, maxBytes-256);
+                if(padTo>chosen.size) return padJpeg(chosen,padTo);
+              }
+              return chosen;
+            });
+          }
+          return first;
+        });
+      }
+
+      var processTimer=null;
+      function scheduleProcess(){
+        clearTimeout(processTimer);
+        processTimer=setTimeout(processOutput,220);
+      }
+      function processOutput(){
+        if(!state.img){ clearResult(); return; }
+        var token=++state.processToken;
+        var t=target();
+        var canvas=document.createElement("canvas");
+        canvas.width=t.w; canvas.height=t.h;
+        var ctx=canvas.getContext("2d");
+        ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+        drawScene(ctx,t.w,t.h);
+        compress(canvas, t.minKB*1024, t.maxKB*1024).then(function(blob){
+          if(token!==state.processToken) return;
+          if(state.outURL) URL.revokeObjectURL(state.outURL);
+          state.outBlob=blob;
+          state.outURL=URL.createObjectURL(blob);
+          var p=currentPreset();
+          state.outName=(p.id==="custom"?"custom":p.id)+"-"+(state.mode==="photo"?"photo":"signature")+".jpg";
+          els.outPreview.innerHTML="";
+          var img=document.createElement("img");
+          img.src=state.outURL;
+          img.alt="Ready "+(state.mode==="photo"?"photo":"signature")+" preview";
+          els.outPreview.appendChild(img);
+          els.outDims.textContent=t.w+" × "+t.h+" px";
+          els.outSize.textContent=fmtKB(blob.size)+" · JPG";
+          var kb=blob.size/1024, pass=kb>=t.minKB && kb<=t.maxKB;
+          els.verdict.className="verdict show "+(pass?"pass":"check");
+          if(pass){
+            els.verdict.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg><span>Pass! File sahi range mein hai.<small>'+fmtKB(blob.size)+' · target '+t.minKB+'–'+t.maxKB+' KB. Download karke form mein laga sakte ho.</small></span>';
+          }else if(kb>t.maxKB){
+            els.verdict.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4m0 3v.5"/></svg><span>Check karo — file abhi bhi badi hai.<small>'+fmtKB(blob.size)+' hai, max '+t.maxKB+' KB chahiye. Custom mein chhota pixel size try karo.</small></span>';
+          }else{
+            els.verdict.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4m0 3v.5"/></svg><span>Check karo — file min size se chhoti hai.<small>'+fmtKB(blob.size)+' hai, kam se kam '+t.minKB+' KB chahiye.</small></span>';
+          }
+          els.downloadBtn.disabled=false;
+          els.stickyInfo.textContent=(pass?"✓ Pass · ":"")+fmtKB(blob.size);
+          els.stickySub.textContent=t.w+" × "+t.h+" px · "+t.minKB+"–"+t.maxKB+" KB target";
+          els.stickyBar.classList.add("show");
+          document.body.classList.add("has-sticky");
+        });
+      }
+      function clearResult(){
+        state.outBlob=null;
+        if(state.outURL){ URL.revokeObjectURL(state.outURL); state.outURL=null; }
+        els.outPreview.innerHTML='<div class="placeholder">Photo chunte hi ready JPG<br>yahan dikhegi</div>';
+        els.outDims.textContent="—"; els.outSize.textContent="—";
+        els.verdict.className="verdict"; els.verdict.innerHTML="";
+        els.downloadBtn.disabled=true;
+        els.stickyBar.classList.remove("show");
+        document.body.classList.remove("has-sticky");
+      }
+
+      function refresh(){
+        layoutFrame();
+        if(state.img) scheduleProcess(); else clearResult();
+      }
+
+      /* ---------- file loading ---------- */
+      function setImage(drawable,w,h,name,size,isSample){
+        state.img=drawable; state.imgW=w; state.imgH=h;
+        state.fileName=name; state.fileSize=size; state.isSample=!!isSample;
+        state.zoom=1; state.panX=0.5; state.panY=0.5; state.rotation=0;
+        els.zoom.value=100; els.zoomVal.textContent="100%";
+        els.fileName.textContent=name;
+        els.fileMeta.textContent=w+" × "+h+" px · "+fmtKB(size);
+        els.fileRow.classList.add("show");
+        els.origDims.textContent=w+" × "+h+" px";
+        els.origSize.textContent=fmtKB(size);
+        refresh();
+      }
+      function loadFile(file){
+        if(!file) return;
+        if(!/^image\/(jpeg|png|webp)$/.test(file.type)){
+          alertBox("Sirf JPG, PNG ya WebP file chuno.");
+          return;
+        }
+        if(file.size>25*1024*1024){
+          alertBox("File bahut badi hai (25 MB se zyada). Chhoti photo chuno.");
+          return;
+        }
+        var done=function(bmp,w,h){ setImage(bmp,w,h,file.name,file.size,false); };
+        if(window.createImageBitmap){
+          createImageBitmap(file,{imageOrientation:"from-image"}).then(function(bmp){
+            done(bmp,bmp.width,bmp.height);
+          }).catch(function(){ loadViaImg(file,done); });
+        }else{
+          loadViaImg(file,done);
+        }
+      }
+      function loadViaImg(file,done){
+        var url=URL.createObjectURL(file), img=new Image();
+        img.onload=function(){ done(img,img.naturalWidth,img.naturalHeight); };
+        img.onerror=function(){ alertBox("Ye file khul nahi payi. Dusri photo try karo."); };
+        img.src=url;
+      }
+      function alertBox(msg){
+        els.verdict.className="verdict show check";
+        els.verdict.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4m0 3v.5"/></svg><span></span>';
+        els.verdict.querySelector("span").textContent=msg;
+        els.verdict.scrollIntoView({behavior:"smooth",block:"center"});
+      }
+
+      els.drop.addEventListener("click",function(){ els.fileInput.click(); });
+      els.drop.addEventListener("keydown",function(e){
+        if(e.key==="Enter"||e.key===" "){ e.preventDefault(); els.fileInput.click(); }
+      });
+      els.fileInput.addEventListener("change",function(){
+        loadFile(els.fileInput.files[0]); els.fileInput.value="";
+      });
+      $("changeBtn").addEventListener("click",function(){ els.fileInput.click(); });
+      $("removeBtn").addEventListener("click",function(){
+        state.img=null; els.fileRow.classList.remove("show");
+        els.origDims.textContent="—"; els.origSize.textContent="—";
+        refresh();
+      });
+      ["dragenter","dragover"].forEach(function(ev){
+        els.drop.addEventListener(ev,function(e){ e.preventDefault(); els.drop.classList.add("drag"); });
+      });
+      ["dragleave","drop"].forEach(function(ev){
+        els.drop.addEventListener(ev,function(e){ e.preventDefault(); els.drop.classList.remove("drag"); });
+      });
+      els.drop.addEventListener("drop",function(e){
+        var f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        loadFile(f);
+      });
+      document.addEventListener("paste",function(e){
+        var items=(e.clipboardData||{}).items||[];
+        for(var i=0;i<items.length;i++){
+          if(items[i].type.indexOf("image/")===0){ loadFile(items[i].getAsFile()); break; }
+        }
+      });
+
+      /* sample image so first-time users can test instantly */
+      $("sampleBtn").addEventListener("click",function(){
+        var c=document.createElement("canvas");
+        if(state.mode==="photo"){
+          c.width=800; c.height=1000;
+          var x=c.getContext("2d");
+          var g=x.createLinearGradient(0,0,0,1000);
+          g.addColorStop(0,"#cfe3ee"); g.addColorStop(1,"#eef4f7");
+          x.fillStyle=g; x.fillRect(0,0,800,1000);
+          x.fillStyle="#8aa5b5";
+          x.beginPath(); x.arc(400,400,150,0,Math.PI*2); x.fill();
+          x.beginPath(); x.ellipse(400,880,280,240,0,Math.PI,0); x.fill();
+          x.fillStyle="#0c2233"; x.font="800 44px Manrope, Arial"; x.textAlign="center";
+          x.fillText("SAMPLE PHOTO",400,90);
+          x.font="600 30px Manrope, Arial"; x.fillStyle="#52697a";
+          x.fillText("Try karne ke liye",400,140);
+        }else{
+          c.width=1000; c.height=500;
+          var s=c.getContext("2d");
+          s.fillStyle="#fdfdf8"; s.fillRect(0,0,1000,500);
+          s.strokeStyle="#1a2a6b"; s.lineWidth=7; s.lineCap="round";
+          s.beginPath();
+          s.moveTo(150,330);
+          s.bezierCurveTo(260,140,330,420,430,250);
+          s.bezierCurveTo(510,120,560,360,650,240);
+          s.bezierCurveTo(730,140,790,300,880,220);
+          s.stroke();
+          s.beginPath(); s.moveTo(180,400); s.bezierCurveTo(420,450,700,430,870,380); s.stroke();
+          s.fillStyle="#8a97a3"; s.font="700 30px Manrope, Arial"; s.textAlign="center";
+          s.fillText("SAMPLE SIGNATURE",500,80);
+        }
+        c.toBlob(function(blob){
+          var url=URL.createObjectURL(blob), img=new Image();
+          img.onload=function(){
+            setImage(img,c.width,c.height,
+              state.mode==="photo"?"sample-photo.jpg":"sample-signature.jpg",
+              blob.size,true);
+          };
+          img.src=url;
+        },"image/jpeg",0.9);
+      });
+
+      /* ---------- editor interactions ---------- */
+      els.zoom.addEventListener("input",function(){
+        state.zoom=els.zoom.value/100;
+        els.zoomVal.textContent=els.zoom.value+"%";
+        refresh();
+      });
+      $("rotateBtn").addEventListener("click",function(){
+        state.rotation=(state.rotation+90)%360; refresh();
+      });
+      $("centerBtn").addEventListener("click",function(){
+        state.panX=0.5; state.panY=0.5; refresh();
+      });
+      els.stripToggle.addEventListener("click",function(){
+        state.strip=!state.strip;
+        els.stripToggle.setAttribute("aria-pressed",state.strip?"true":"false");
+        els.stripFields.classList.toggle("show",state.strip);
+        if(state.strip && !els.stripDate.value){
+          var d=new Date();
+          els.stripDate.value=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+        }
+        refresh();
+      });
+      els.cleanToggle.addEventListener("click",function(){
+        state.clean=!state.clean;
+        els.cleanToggle.setAttribute("aria-pressed",state.clean?"true":"false");
+        refresh();
+      });
+      els.stripName.addEventListener("input",refresh);
+      els.stripDate.addEventListener("input",refresh);
+
+      var pointers=new Map(), lastPinch=0;
+      els.frame.addEventListener("pointerdown",function(e){
+        if(!state.img) return;
+        els.frame.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      });
+      els.frame.addEventListener("pointermove",function(e){
+        if(!pointers.has(e.pointerId) || !state.img) return;
+        var prev=pointers.get(e.pointerId);
+        pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        if(pointers.size===2){
+          var pts=Array.from(pointers.values());
+          var dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+          if(lastPinch>0){
+            state.zoom=clamp(state.zoom*dist/lastPinch,1,4);
+            els.zoom.value=Math.round(state.zoom*100);
+            els.zoomVal.textContent=Math.round(state.zoom*100)+"%";
+          }
+          lastPinch=dist; refresh(); return;
+        }
+        var rect=els.frame.getBoundingClientRect();
+        var t=target(), eff=effDims();
+        var imgAreaH=rect.height*(1-stripHeight(t.h)/t.h);
+        var scale=Math.max(rect.width/eff.w,imgAreaH/eff.h)*state.zoom;
+        var overX=eff.w*scale-rect.width, overY=eff.h*scale-imgAreaH;
+        if(overX>0) state.panX=clamp(state.panX-(e.clientX-prev.x)/overX,0,1);
+        if(overY>0) state.panY=clamp(state.panY-(e.clientY-prev.y)/overY,0,1);
+        refresh();
+      });
+      function endPointer(e){ pointers.delete(e.pointerId); if(pointers.size<2) lastPinch=0; }
+      els.frame.addEventListener("pointerup",endPointer);
+      els.frame.addEventListener("pointercancel",endPointer);
+      els.frame.addEventListener("wheel",function(e){
+        if(!state.img) return;
+        e.preventDefault();
+        state.zoom=clamp(state.zoom*(e.deltaY<0?1.08:0.93),1,4);
+        els.zoom.value=Math.round(state.zoom*100);
+        els.zoomVal.textContent=Math.round(state.zoom*100)+"%";
+        refresh();
+      },{passive:false});
+
+      /* ---------- download ---------- */
+      function download(){
+        if(!state.outBlob) return;
+        var a=document.createElement("a");
+        a.href=state.outURL; a.download=state.outName;
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      els.downloadBtn.addEventListener("click",download);
+      $("stickyDownload").addEventListener("click",download);
+
+      /* ---------- preset table ---------- */
+      var tbody=$("presetTableBody");
+      ["photo","signature"].forEach(function(mode){
+        PRESETS[mode].forEach(function(p){
+          if(p.id==="custom") return;
+          var tr=document.createElement("tr");
+          tr.innerHTML="<td></td><td data-l='Type'></td><td class='num' data-l='Size'></td><td class='num' data-l='File'></td><td data-l='Note'></td>";
+          tr.children[0].textContent=p.exam;
+          tr.children[1].textContent=mode==="photo"?"Photo":"Signature";
+          tr.children[2].textContent=p.w+" × "+p.h+" px";
+          tr.children[3].textContent=p.minKB+"–"+p.maxKB+" KB";
+          tr.children[4].textContent=p.note;
+          tbody.appendChild(tr);
+        });
+      });
+
+      var resizeTimer=null;
+      window.addEventListener("resize",function(){
+        clearTimeout(resizeTimer);
+        resizeTimer=setTimeout(layoutFrame,120);
+      });
+
+      setMode("photo");
+    })();
+    </script>
+    <script>
+    (function(){
+      "use strict";
+      function el(id){return document.getElementById(id);}
+      function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
+      function fmtSize(bytes){
+        if(bytes===null||bytes===undefined||isNaN(bytes)) return "—";
+        if(bytes>=1024*1024) return (bytes/(1024*1024)).toFixed(2)+" MB";
+        var kb=bytes/1024;
+        return (kb>=100?Math.round(kb):kb.toFixed(1))+" KB";
+      }
+      function setStatus(elm,msg,type){
+        if(!msg){elm.className="tstatus";elm.textContent="";return;}
+        elm.className="tstatus show "+(type||"info");
+        elm.textContent=msg;
+      }
+      function downloadBlob(blob,name){
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement("a");
+        a.href=url;a.download=name;
+        document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url);},4000);
+      }
+      function canvasBlob(canvas,type,q){
+        return new Promise(function(res){canvas.toBlob(res,type,q);});
+      }
+      function loadDrawable(blob){
+        return new Promise(function(resolve,reject){
+          if(window.createImageBitmap){
+            createImageBitmap(blob,{imageOrientation:"from-image"}).then(function(bmp){
+              resolve({img:bmp,w:bmp.width,h:bmp.height});
+            }).catch(function(){loadViaImg(blob,resolve,reject);});
+          }else{loadViaImg(blob,resolve,reject);}
+        });
+      }
+      function loadViaImg(blob,resolve,reject){
+        var url=URL.createObjectURL(blob),img=new Image();
+        img.onload=function(){resolve({img:img,w:img.naturalWidth,h:img.naturalHeight});};
+        img.onerror=function(){reject(new Error("image load failed"));};
+        img.src=url;
+      }
+      function checkImageFile(file,statusEl){
+        if(!file) return false;
+        if(!/^image\/(jpeg|png|webp)$/.test(file.type)){
+          setStatus(statusEl,"Sirf JPG, PNG ya WebP file chuno.","err");return false;
+        }
+        if(file.size>25*1024*1024){
+          setStatus(statusEl,"File bahut badi hai (25 MB se zyada). Chhoti file chuno.","err");return false;
+        }
+        return true;
+      }
+      function wireDrop(drop,input,onFiles){
+        drop.addEventListener("click",function(){input.click();});
+        input.addEventListener("change",function(){
+          if(input.files.length) onFiles(Array.prototype.slice.call(input.files));
+          input.value="";
+        });
+        ["dragenter","dragover"].forEach(function(ev){
+          drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag");});
+        });
+        ["dragleave","drop"].forEach(function(ev){
+          drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag");});
+        });
+        drop.addEventListener("drop",function(e){
+          var files=e.dataTransfer&&e.dataTransfer.files;
+          if(files&&files.length) onFiles(Array.prototype.slice.call(files));
+        });
+      }
+      function samplePhotoBlob(w,h,label,sub){
+        var c=document.createElement("canvas");c.width=w;c.height=h;
+        var x=c.getContext("2d");
+        var g=x.createLinearGradient(0,0,w,h);
+        g.addColorStop(0,"#bcd6e6");g.addColorStop(0.55,"#dcebf2");g.addColorStop(1,"#f2e3c8");
+        x.fillStyle=g;x.fillRect(0,0,w,h);
+        /* halki texture taaki compression ka asar dikhe */
+        for(var i=0;i<2600;i++){
+          x.fillStyle="rgba("+(90+Math.random()*120|0)+","+(120+Math.random()*90|0)+","+(140+Math.random()*90|0)+",0.16)";
+          x.beginPath();x.arc(Math.random()*w,Math.random()*h,2+Math.random()*9,0,Math.PI*2);x.fill();
+        }
+        x.fillStyle="#7d99ab";
+        x.beginPath();x.arc(w/2,h*0.42,w*0.17,0,Math.PI*2);x.fill();
+        x.beginPath();x.ellipse(w/2,h*0.92,w*0.32,h*0.26,0,Math.PI,0);x.fill();
+        x.fillStyle="#0c2233";x.textAlign="center";
+        x.font="800 "+Math.round(w*0.055)+"px Manrope, Arial, sans-serif";
+        x.fillText(label,w/2,h*0.11);
+        x.font="600 "+Math.round(w*0.038)+"px Manrope, Arial, sans-serif";
+        x.fillStyle="#41596b";
+        x.fillText(sub||"Try karne ke liye sample",w/2,h*0.17);
+        return canvasBlob(c,"image/jpeg",0.95);
+      }
+      function baseName(name){
+        return (name||"image").replace(/\.[^.]+$/,"").replace(/[^\w\- ]+/g,"").trim()||"image";
+      }
+
+      /* ================= navigation + tool cards ================= */
+      var ICONS={
+        resizer:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/>',
+        compressor:'<path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/><path d="m3 8 5-5M21 8l-5-5M3 16l5 5M21 16l-5 5"/>',
+        passport:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 19c.8-2.4 2.4-3.6 4.5-3.6s3.7 1.2 4.5 3.6"/>',
+        converter:'<path d="M4 7h13m0 0-3.5-3.5M17 7l-3.5 3.5"/><path d="M20 17H7m0 0 3.5-3.5M7 17l3.5 3.5"/>',
+        img2pdf:'<rect x="3" y="5" width="13" height="14" rx="2"/><circle cx="7.5" cy="10" r="1.6"/><path d="m5 17 3.5-3 2.5 2 2.5-2.5"/><path d="M17.5 9v7m0 0 2.5-2.5M17.5 16 15 13.5"/>',
+        pdfmerge:'<path d="M8 3H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/><path d="M12 8v8m0 0 3-3m-3 3-3-3"/>',
+        qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/>'
+      };
+      function iconSvg(id){
+        return '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[id]+'</svg>';
+      }
+      var TOOLS=[
+        {id:"resizer",short:"Exam Resizer",title:"Exam Photo + Signature Resizer",tag:"Sabse zyada use hone wala",desc:"SSC, RRB, IBPS, UPSC preset ke saath photo/signature sahi size aur KB mein. Crop, naam-date strip, signature-clean sab hai."},
+        {id:"compressor",short:"Compressor",title:"Image Compressor",desc:"Photo ko 20/50/100/200 KB ya apne target tak chhota karo."},
+        {id:"passport",short:"Passport Photo",title:"Passport Photo Maker",desc:"35 × 45 mm photo + 4/8 copies wali sheet."},
+        {id:"converter",short:"Converter",title:"Image Converter",desc:"JPG, PNG aur WebP ke beech format badlo, quality control ke saath."},
+        {id:"img2pdf",short:"Image to PDF",title:"Image to PDF",desc:"Document photos ko order set karke ek A4 PDF banao."},
+        {id:"pdfmerge",short:"PDF Merge",title:"PDF Merge",desc:"Kai PDF files ko ek hi PDF mein jodo."},
+        {id:"qr",short:"QR Generator",title:"QR Code Generator",desc:"Link, WhatsApp chat ya UPI payment ka QR PNG banao."}
+      ];
+      var navEl=el("toolNav"),cardsEl=el("toolCards");
+      TOOLS.forEach(function(t){
+        var chip=document.createElement("button");
+        chip.type="button";chip.dataset.tool=t.id;
+        chip.setAttribute("aria-pressed",t.id==="resizer"?"true":"false");
+        chip.innerHTML=iconSvg(t.id)+"<span></span>";
+        chip.querySelector("span").textContent=t.short;
+        chip.addEventListener("click",function(){activateTool(t.id,true);});
+        navEl.appendChild(chip);
+
+        var card=document.createElement("button");
+        card.type="button";
+        card.className="tool-card"+(t.id==="resizer"?" featured":"");
+        card.dataset.tool=t.id;
+        card.setAttribute("aria-pressed",t.id==="resizer"?"true":"false");
+        card.innerHTML='<span class="ic">'+iconSvg(t.id)+'</span>'+
+          (t.tag?'<span class="tag"></span>':"")+
+          "<b></b><small></small><span class='go'>Tool kholo →</span>";
+        if(t.tag) card.querySelector(".tag").textContent=t.tag;
+        card.querySelector("b").textContent=t.title;
+        card.querySelector("small").textContent=t.desc;
+        card.addEventListener("click",function(){activateTool(t.id,true);});
+        cardsEl.appendChild(card);
+      });
+      function activateTool(id,scroll){
+        TOOLS.forEach(function(t){
+          var panel=el("panel-"+t.id);
+          if(panel) panel.hidden=t.id!==id;
+        });
+        navEl.querySelectorAll("button").forEach(function(b){
+          b.setAttribute("aria-pressed",b.dataset.tool===id?"true":"false");
+        });
+        cardsEl.querySelectorAll(".tool-card").forEach(function(b){
+          b.setAttribute("aria-pressed",b.dataset.tool===id?"true":"false");
+        });
+        document.body.className="tool-"+id+(document.body.classList.contains("has-sticky")?" has-sticky":"");
+        try{history.replaceState(null,"","#"+id);}catch(e){}
+        if(id==="resizer") window.dispatchEvent(new Event("resize"));
+        if(scroll){
+          var panel=el("panel-"+id);
+          if(panel) panel.scrollIntoView({behavior:"smooth",block:"start"});
+        }
+      }
+      var startHash=(location.hash||"").replace("#","");
+      if(TOOLS.some(function(t){return t.id===startHash;})) activateTool(startHash,false);
+
+      /* ================= 1. IMAGE COMPRESSOR ================= */
+      var cmp={img:null,w:0,h:0,name:"photo",size:0,outBlob:null,token:0};
+      var cmpStatus=el("cmpStatus");
+      function cmpTargetBytes(){
+        var kb=clamp(parseInt(el("cmpTarget").value,10)||50,5,10000);
+        return kb*1024;
+      }
+      function cmpSetImage(d,name,size){
+        cmp.img=d.img;cmp.w=d.w;cmp.h=d.h;cmp.name=name;cmp.size=size;
+        el("cmpOrigSize").textContent=fmtSize(size);
+        el("cmpOrigDims").textContent=d.w+" × "+d.h+" px";
+        setStatus(cmpStatus,"");
+        cmpRun();
+      }
+      function cmpLoadFile(file){
+        if(!checkImageFile(file,cmpStatus)) return;
+        setStatus(cmpStatus,"Photo load ho rahi hai…","info");
+        loadDrawable(file).then(function(d){cmpSetImage(d,file.name,file.size);})
+          .catch(function(){setStatus(cmpStatus,"Ye file khul nahi payi. Dusri photo try karo.","err");});
+      }
+      wireDrop(el("cmpDrop"),el("cmpFile"),function(files){cmpLoadFile(files[0]);});
+      el("cmpSample").addEventListener("click",function(){
+        setStatus(cmpStatus,"Sample photo ban rahi hai…","info");
+        samplePhotoBlob(1600,1200,"SAMPLE PHOTO").then(function(blob){
+          return loadDrawable(blob).then(function(d){cmpSetImage(d,"sample-photo.jpg",blob.size);});
+        }).catch(function(){setStatus(cmpStatus,"Sample ban nahi paya.","err");});
+      });
+      el("cmpChips").querySelectorAll(".chip").forEach(function(chip){
+        chip.addEventListener("click",function(){
+          el("cmpChips").querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed","false");});
+          chip.setAttribute("aria-pressed","true");
+          el("cmpTarget").value=chip.dataset.kb;
+          cmpRun();
+        });
+      });
+      var cmpTimer=null;
+      function cmpSchedule(){clearTimeout(cmpTimer);cmpTimer=setTimeout(cmpRun,300);}
+      el("cmpTarget").addEventListener("input",function(){
+        var v=el("cmpTarget").value;
+        el("cmpChips").querySelectorAll(".chip").forEach(function(c){
+          c.setAttribute("aria-pressed",c.dataset.kb===v?"true":"false");
+        });
+        cmpSchedule();
+      });
+      el("cmpMaxDim").addEventListener("input",cmpSchedule);
+      function cmpDrawCanvas(scale,maxDim){
+        var w=cmp.w,h=cmp.h;
+        if(maxDim&&Math.max(w,h)>maxDim){
+          var r=maxDim/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r);
+        }
+        w=Math.max(20,Math.round(w*scale));h=Math.max(20,Math.round(h*scale));
+        var c=document.createElement("canvas");c.width=w;c.height=h;
+        var x=c.getContext("2d");
+        x.fillStyle="#ffffff";x.fillRect(0,0,w,h);
+        x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+        x.drawImage(cmp.img,0,0,w,h);
+        return c;
+      }
+      function cmpCompressAt(canvas,target){
+        return canvasBlob(canvas,"image/jpeg",0.92).then(function(first){
+          if(first.size<=target) return first;
+          var lo=0.05,hi=0.92,best=null,chain=Promise.resolve();
+          for(var i=0;i<10;i++){
+            (function(){
+              chain=chain.then(function(){
+                var mid=(lo+hi)/2;
+                return canvasBlob(canvas,"image/jpeg",mid).then(function(b){
+                  if(b.size<=target){best=b;lo=mid;}else{hi=mid;}
+                });
+              });
+            })();
+          }
+          return chain.then(function(){return best;});
+        });
+      }
+      function cmpRun(){
+        if(!cmp.img) return;
+        var token=++cmp.token;
+        var target=cmpTargetBytes();
+        var maxDim=parseInt(el("cmpMaxDim").value,10)||0;
+        el("cmpDownload").disabled=true;
+        setStatus(el("cmpVerdict"),"Compress ho raha hai…","info");
+        var scale=1,attempts=0;
+        function attempt(){
+          var canvas=cmpDrawCanvas(scale,maxDim);
+          return cmpCompressAt(canvas,target).then(function(blob){
+            if(token!==cmp.token) return;
+            if(!blob&&attempts<14){
+              attempts++;scale*=0.82;
+              return attempt();
+            }
+            if(!blob){
+              setStatus(el("cmpVerdict"),"Itne chhote target par photo saaf nahi rahegi. Target thoda bada rakho.","err");
+              return;
+            }
+            cmp.outBlob=blob;
+            var url=URL.createObjectURL(blob);
+            el("cmpPreview").innerHTML="";
+            var img=document.createElement("img");
+            img.src=url;img.alt="Compressed photo preview";
+            el("cmpPreview").appendChild(img);
+            el("cmpOutSize").textContent=fmtSize(blob.size);
+            el("cmpOutDims").textContent=canvas.width+" × "+canvas.height+" px";
+            var pct=cmp.size?Math.max(0,Math.round((1-blob.size/cmp.size)*100)):0;
+            setStatus(el("cmpVerdict"),
+              "Ho gaya! "+fmtSize(cmp.size)+" se "+fmtSize(blob.size)+" ("+pct+"% chhoti) — target "+fmtSize(target)+" ke andar hai.","ok");
+            el("cmpDownload").disabled=false;
+          });
+        }
+        attempt().catch(function(){
+          if(token===cmp.token) setStatus(el("cmpVerdict"),"Compress nahi ho paya. Dusri photo try karo.","err");
+        });
+      }
+      el("cmpDownload").addEventListener("click",function(){
+        if(cmp.outBlob) downloadBlob(cmp.outBlob,baseName(cmp.name)+"-compressed.jpg");
+      });
+      /* ================= 2. PASSPORT PHOTO MAKER ================= */
+      var pp={img:null,w:0,h:0,zoom:1,panX:0.5,panY:0.5,rotation:0,copies:4,token:0};
+      var PP_W=413,PP_H=531;
+      var ppStatus=el("ppStatus");
+      function ppDraw(ctx,W,H){
+        ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+        if(!pp.img) return;
+        var swapped=pp.rotation%180!==0;
+        var ew=swapped?pp.h:pp.w,eh=swapped?pp.w:pp.h;
+        var scale=Math.max(W/ew,H/eh)*pp.zoom;
+        var dw=ew*scale,dh=eh*scale;
+        var dx=-(dw-W)*pp.panX,dy=-(dh-H)*pp.panY;
+        ctx.save();
+        ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+        ctx.translate(dx+dw/2,dy+dh/2);
+        ctx.rotate(pp.rotation*Math.PI/180);
+        ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+        ctx.drawImage(pp.img,-pp.w*scale/2,-pp.h*scale/2,pp.w*scale,pp.h*scale);
+        ctx.restore();
+      }
+      function ppSingleCanvas(){
+        var c=document.createElement("canvas");c.width=PP_W;c.height=PP_H;
+        ppDraw(c.getContext("2d"),PP_W,PP_H);
+        return c;
+      }
+      var ppTimer=null;
+      function ppRefresh(){
+        var stage=el("ppStage");
+        var frame=el("ppFrame");
+        var dpr=Math.min(window.devicePixelRatio||1,2);
+        var w=frame.clientWidth||320;
+        stage.width=Math.round(w*dpr);
+        stage.height=Math.round(w*45/35*dpr);
+        ppDraw(stage.getContext("2d"),stage.width,stage.height);
+        el("ppEmpty").hidden=!!pp.img;
+        el("ppSheetInfo").textContent=pp.copies+" copies";
+        var ready=!!pp.img;
+        el("ppDownloadSingle").disabled=!ready;
+        el("ppDownloadSheet").disabled=!ready;
+        if(!ready) return;
+        clearTimeout(ppTimer);
+        ppTimer=setTimeout(function(){
+          var token=++pp.token;
+          canvasBlob(ppSingleCanvas(),"image/jpeg",0.92).then(function(blob){
+            if(token!==pp.token) return;
+            var url=URL.createObjectURL(blob);
+            el("ppPreview").innerHTML="";
+            var img=document.createElement("img");
+            img.src=url;img.alt="Passport photo preview (35 × 45 mm)";
+            img.style.maxHeight="260px";
+            el("ppPreview").appendChild(img);
+          });
+        },180);
+      }
+      function ppSetImage(d){
+        pp.img=d.img;pp.w=d.w;pp.h=d.h;
+        pp.zoom=1;pp.panX=0.5;pp.panY=0.5;pp.rotation=0;
+        el("ppZoom").value=100;el("ppZoomVal").textContent="100%";
+        setStatus(ppStatus,"Photo lag gayi. Chehra frame mein set karke download karo.","ok");
+        ppRefresh();
+      }
+      wireDrop(el("ppDrop"),el("ppFile"),function(files){
+        var file=files[0];
+        if(!checkImageFile(file,ppStatus)) return;
+        setStatus(ppStatus,"Photo load ho rahi hai…","info");
+        loadDrawable(file).then(ppSetImage)
+          .catch(function(){setStatus(ppStatus,"Ye file khul nahi payi. Dusri photo try karo.","err");});
+      });
+      el("ppSample").addEventListener("click",function(){
+        samplePhotoBlob(900,1150,"SAMPLE PHOTO").then(function(blob){
+          return loadDrawable(blob).then(ppSetImage);
+        }).catch(function(){setStatus(ppStatus,"Sample ban nahi paya.","err");});
+      });
+      el("ppZoom").addEventListener("input",function(){
+        pp.zoom=el("ppZoom").value/100;
+        el("ppZoomVal").textContent=el("ppZoom").value+"%";
+        ppRefresh();
+      });
+      el("ppRotate").addEventListener("click",function(){
+        pp.rotation=(pp.rotation+90)%360;ppRefresh();
+      });
+      el("ppCenter").addEventListener("click",function(){
+        pp.panX=0.5;pp.panY=0.5;ppRefresh();
+      });
+      function ppSetCopies(n){
+        pp.copies=n;
+        el("ppCopies4").setAttribute("aria-pressed",n===4?"true":"false");
+        el("ppCopies8").setAttribute("aria-pressed",n===8?"true":"false");
+        ppRefresh();
+      }
+      el("ppCopies4").addEventListener("click",function(){ppSetCopies(4);});
+      el("ppCopies8").addEventListener("click",function(){ppSetCopies(8);});
+      var ppPointers=new Map(),ppPinch=0;
+      var ppFrame=el("ppFrame");
+      ppFrame.addEventListener("pointerdown",function(e){
+        if(!pp.img) return;
+        ppFrame.setPointerCapture(e.pointerId);
+        ppPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      });
+      ppFrame.addEventListener("pointermove",function(e){
+        if(!ppPointers.has(e.pointerId)||!pp.img) return;
+        var prev=ppPointers.get(e.pointerId);
+        ppPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        if(ppPointers.size===2){
+          var pts=Array.from(ppPointers.values());
+          var dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+          if(ppPinch>0){
+            pp.zoom=clamp(pp.zoom*dist/ppPinch,1,4);
+            el("ppZoom").value=Math.round(pp.zoom*100);
+            el("ppZoomVal").textContent=Math.round(pp.zoom*100)+"%";
+          }
+          ppPinch=dist;ppRefresh();return;
+        }
+        var rect=ppFrame.getBoundingClientRect();
+        var swapped=pp.rotation%180!==0;
+        var ew=swapped?pp.h:pp.w,eh=swapped?pp.w:pp.h;
+        var scale=Math.max(rect.width/ew,rect.height/eh)*pp.zoom;
+        var overX=ew*scale-rect.width,overY=eh*scale-rect.height;
+        if(overX>0) pp.panX=clamp(pp.panX-(e.clientX-prev.x)/overX,0,1);
+        if(overY>0) pp.panY=clamp(pp.panY-(e.clientY-prev.y)/overY,0,1);
+        ppRefresh();
+      });
+      function ppEndPointer(e){ppPointers.delete(e.pointerId);if(ppPointers.size<2)ppPinch=0;}
+      ppFrame.addEventListener("pointerup",ppEndPointer);
+      ppFrame.addEventListener("pointercancel",ppEndPointer);
+      el("ppDownloadSingle").addEventListener("click",function(){
+        if(!pp.img) return;
+        canvasBlob(ppSingleCanvas(),"image/jpeg",0.94).then(function(blob){
+          downloadBlob(blob,"passport-photo-35x45mm.jpg");
+          setStatus(ppStatus,"Single passport photo download ho gayi (35 × 45 mm).","ok");
+        });
+      });
+      el("ppDownloadSheet").addEventListener("click",function(){
+        if(!pp.img) return;
+        var sheet=document.createElement("canvas");
+        sheet.width=1800;sheet.height=1200; /* 6 × 4 inch @ 300 DPI */
+        var x=sheet.getContext("2d");
+        x.fillStyle="#ffffff";x.fillRect(0,0,1800,1200);
+        var single=ppSingleCanvas();
+        var cols=pp.copies===8?4:2,rows=2,gap=36;
+        var totalW=cols*PP_W+(cols-1)*gap,totalH=rows*PP_H+(rows-1)*gap;
+        var startX=(1800-totalW)/2,startY=(1200-totalH)/2;
+        for(var r=0;r<rows;r++){
+          for(var cix=0;cix<cols;cix++){
+            var px=startX+cix*(PP_W+gap),py=startY+r*(PP_H+gap);
+            x.drawImage(single,px,py);
+            x.strokeStyle="#c9d6de";x.lineWidth=2;
+            x.strokeRect(px-1,py-1,PP_W+2,PP_H+2);
+          }
+        }
+        canvasBlob(sheet,"image/jpeg",0.94).then(function(blob){
+          downloadBlob(blob,"passport-photo-sheet-"+pp.copies+"-copies.jpg");
+          setStatus(ppStatus,pp.copies+" copies wali print sheet download ho gayi. Photo paper par 4 × 6 inch mein print karwana.","ok");
+        });
+      });
+      ppRefresh();
+
+      /* ================= 3. IMAGE CONVERTER ================= */
+      var cv={img:null,w:0,h:0,name:"image",size:0,type:"",fmt:"jpeg",outBlob:null,token:0};
+      var cvStatus=el("cvStatus");
+      var CV_LABEL={jpeg:"JPG",png:"PNG",webp:"WebP"};
+      function cvSetImage(d,name,size,type){
+        cv.img=d.img;cv.w=d.w;cv.h=d.h;cv.name=name;cv.size=size;cv.type=type||"";
+        el("cvOrigSize").textContent=fmtSize(size);
+        el("cvOrigMeta").textContent=d.w+" × "+d.h+" px"+(type?" · "+type.replace("image/","").toUpperCase().replace("JPEG","JPG"):"");
+        setStatus(cvStatus,"");
+        cvRun();
+      }
+      wireDrop(el("cvDrop"),el("cvFile"),function(files){
+        var file=files[0];
+        if(!checkImageFile(file,cvStatus)) return;
+        setStatus(cvStatus,"Image load ho rahi hai…","info");
+        loadDrawable(file).then(function(d){cvSetImage(d,file.name,file.size,file.type);})
+          .catch(function(){setStatus(cvStatus,"Ye file khul nahi payi. Dusri image try karo.","err");});
+      });
+      el("cvSample").addEventListener("click",function(){
+        samplePhotoBlob(1200,900,"SAMPLE IMAGE").then(function(blob){
+          return loadDrawable(blob).then(function(d){cvSetImage(d,"sample-image.jpg",blob.size,"image/jpeg");});
+        }).catch(function(){setStatus(cvStatus,"Sample ban nahi paya.","err");});
+      });
+      document.querySelectorAll("[data-fmt]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          document.querySelectorAll("[data-fmt]").forEach(function(b){b.setAttribute("aria-pressed","false");});
+          btn.setAttribute("aria-pressed","true");
+          cv.fmt=btn.dataset.fmt;
+          el("cvQualityWrap").style.opacity=cv.fmt==="png"?"0.45":"1";
+          el("cvQuality").disabled=cv.fmt==="png";
+          el("cvDownloadLabel").textContent=CV_LABEL[cv.fmt]+" Download karo";
+          cvRun();
+        });
+      });
+      var cvTimer=null;
+      el("cvQuality").addEventListener("input",function(){
+        el("cvQualityVal").textContent=el("cvQuality").value+"%";
+        clearTimeout(cvTimer);cvTimer=setTimeout(cvRun,250);
+      });
+      function cvRun(){
+        if(!cv.img) return;
+        var token=++cv.token;
+        el("cvDownload").disabled=true;
+        var c=document.createElement("canvas");
+        c.width=cv.w;c.height=cv.h;
+        var x=c.getContext("2d");
+        if(cv.fmt==="jpeg"){x.fillStyle="#ffffff";x.fillRect(0,0,c.width,c.height);}
+        x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+        x.drawImage(cv.img,0,0,c.width,c.height);
+        var mime="image/"+cv.fmt;
+        var q=cv.fmt==="png"?undefined:el("cvQuality").value/100;
+        canvasBlob(c,mime,q).then(function(blob){
+          if(token!==cv.token) return;
+          if(!blob||blob.type!==mime){
+            setStatus(cvStatus,"Is browser mein "+CV_LABEL[cv.fmt]+" banana support nahi hai. JPG ya PNG try karo.","err");
+            return;
+          }
+          cv.outBlob=blob;
+          var url=URL.createObjectURL(blob);
+          el("cvPreview").innerHTML="";
+          var img=document.createElement("img");
+          img.src=url;img.alt="Converted "+CV_LABEL[cv.fmt]+" preview";
+          if(cv.fmt==="png") img.className="checker";
+          el("cvPreview").appendChild(img);
+          el("cvOutSize").textContent=fmtSize(blob.size);
+          el("cvOutMeta").textContent=cv.w+" × "+cv.h+" px · "+CV_LABEL[cv.fmt];
+          setStatus(cvStatus,"Convert ho gaya — "+CV_LABEL[cv.fmt]+" file ready hai ("+fmtSize(blob.size)+").","ok");
+          el("cvDownload").disabled=false;
+        }).catch(function(){
+          if(token===cv.token) setStatus(cvStatus,"Convert nahi ho paya. Dusri image try karo.","err");
+        });
+      }
+      el("cvDownload").addEventListener("click",function(){
+        if(!cv.outBlob) return;
+        var ext=cv.fmt==="jpeg"?"jpg":cv.fmt;
+        downloadBlob(cv.outBlob,baseName(cv.name)+"."+ext);
+      });
+      /* ---------- shared reorderable file list ---------- */
+      function renderFileList(listEl,items,onChange){
+        listEl.innerHTML="";
+        items.forEach(function(item,i){
+          var row=document.createElement("div");
+          row.className="file-item";
+          if(item.thumbUrl){
+            var img=document.createElement("img");
+            img.src=item.thumbUrl;img.alt="";
+            row.appendChild(img);
+          }else{
+            var badge=document.createElement("span");
+            badge.className="pdf-ic";badge.textContent="PDF";
+            row.appendChild(badge);
+          }
+          var main=document.createElement("div");
+          main.className="fi-main";
+          var nm=document.createElement("div");nm.className="fi-name";nm.textContent=(i+1)+". "+item.name;
+          var mt=document.createElement("div");mt.className="fi-meta";mt.textContent=item.meta;
+          main.appendChild(nm);main.appendChild(mt);
+          row.appendChild(main);
+          function mkBtn(label,svg,disabled,fn,danger){
+            var b=document.createElement("button");
+            b.type="button";b.className="icon-btn"+(danger?" danger":"");
+            b.setAttribute("aria-label",label);b.title=label;
+            b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg>';
+            b.disabled=!!disabled;
+            b.addEventListener("click",fn);
+            return b;
+          }
+          row.appendChild(mkBtn("Upar karo",'<path d="M12 19V5m0 0-6 6m6-6 6 6"/>',i===0,function(){
+            var t=items[i-1];items[i-1]=items[i];items[i]=t;onChange();
+          }));
+          row.appendChild(mkBtn("Neeche karo",'<path d="M12 5v14m0 0 6-6m-6 6-6-6"/>',i===items.length-1,function(){
+            var t=items[i+1];items[i+1]=items[i];items[i]=t;onChange();
+          }));
+          row.appendChild(mkBtn("Hatao",'<path d="M6 6l12 12M18 6L6 18"/>',false,function(){
+            if(item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
+            items.splice(i,1);onChange();
+          },true));
+          listEl.appendChild(row);
+        });
+      }
+      function pdfLibReady(statusEl){
+        if(window.PDFLib&&window.PDFLib.PDFDocument) return true;
+        setStatus(statusEl,"PDF wala hissa load nahi ho paya. Internet check karke page refresh karo.","err");
+        return false;
+      }
+
+      /* ================= 4. IMAGE TO PDF ================= */
+      var ipItems=[];
+      var ipStatus=el("ipStatus");
+      var ipResultUrl=null;
+      function ipInvalidate(){
+        if(ipResultUrl){URL.revokeObjectURL(ipResultUrl);ipResultUrl=null;}
+        el("ipDownload").hidden=true;
+        el("ipPdfSize").textContent="—";
+        el("ipPdfMeta").textContent="PDF banne ke baad";
+      }
+      function ipRender(){
+        renderFileList(el("ipList"),ipItems,function(){ipInvalidate();ipRender();});
+        el("ipCount").textContent=ipItems.length;
+        el("ipGenerate").disabled=ipItems.length===0;
+        el("ipEmptyHint").hidden=ipItems.length>0;
+      }
+      function ipAddDrawable(d,name,size,thumbBlob){
+        ipItems.push({
+          img:d.img,w:d.w,h:d.h,name:name,size:size,
+          meta:d.w+" × "+d.h+" px · "+fmtSize(size),
+          thumbUrl:thumbBlob?URL.createObjectURL(thumbBlob):null
+        });
+        ipInvalidate();ipRender();
+      }
+      wireDrop(el("ipDrop"),el("ipFile"),function(files){
+        var valid=files.filter(function(f){return checkImageFile(f,ipStatus);});
+        if(!valid.length) return;
+        setStatus(ipStatus,valid.length+" image load ho rahi hain…","info");
+        var chain=Promise.resolve(),added=0;
+        valid.forEach(function(file){
+          chain=chain.then(function(){
+            return loadDrawable(file).then(function(d){
+              ipAddDrawable(d,file.name,file.size,file);added++;
+            }).catch(function(){});
+          });
+        });
+        chain.then(function(){
+          setStatus(ipStatus,added?added+" image add ho gayi. Order set karke PDF banao.":"Koi image load nahi ho payi.",
+            added?"ok":"err");
+        });
+      });
+      function sampleDocBlob(title,lines){
+        var c=document.createElement("canvas");c.width=900;c.height=1273;
+        var x=c.getContext("2d");
+        x.fillStyle="#ffffff";x.fillRect(0,0,900,1273);
+        x.fillStyle="#0a2e44";x.fillRect(0,0,900,130);
+        x.fillStyle="#ffffff";x.textAlign="center";
+        x.font="800 44px Manrope, Arial, sans-serif";
+        x.fillText(title,450,82);
+        x.fillStyle="#52697a";x.font="600 30px Manrope, Arial, sans-serif";
+        x.fillText("Sample document — try karne ke liye",450,205);
+        for(var i=0;i<lines;i++){
+          x.fillStyle=i%4===0?"#b9cdd9":"#d7e3eb";
+          var w=680-((i*137)%220);
+          x.beginPath();
+          if(x.roundRect) x.roundRect(110,290+i*82,w,26,13); else x.rect(110,290+i*82,w,26);
+          x.fill();
+        }
+        x.strokeStyle="#0b6e6b";x.lineWidth=4;
+        x.beginPath();x.arc(720,1080,78,0,Math.PI*2);x.stroke();
+        x.fillStyle="#0b6e6b";x.font="800 30px Manrope, Arial, sans-serif";
+        x.fillText("SAMPLE",720,1092);
+        return canvasBlob(c,"image/jpeg",0.92);
+      }
+      el("ipSample").addEventListener("click",function(){
+        setStatus(ipStatus,"Sample images ban rahi hain…","info");
+        Promise.all([sampleDocBlob("MARKSHEET",9),sampleDocBlob("CERTIFICATE",7)])
+          .then(function(blobs){
+            return Promise.all(blobs.map(function(b,i){
+              return loadDrawable(b).then(function(d){
+                ipAddDrawable(d,i===0?"sample-marksheet.jpg":"sample-certificate.jpg",b.size,b);
+              });
+            }));
+          })
+          .then(function(){setStatus(ipStatus,"2 sample images add ho gayi. Ab “PDF Banao” dabao.","ok");})
+          .catch(function(){setStatus(ipStatus,"Sample ban nahi paya.","err");});
+      });
+      el("ipFit").addEventListener("change",ipInvalidate);
+      el("ipOrient").addEventListener("change",ipInvalidate);
+      el("ipGenerate").addEventListener("click",function(){
+        if(!ipItems.length||!pdfLibReady(ipStatus)) return;
+        var btn=el("ipGenerate");
+        btn.disabled=true;
+        setStatus(ipStatus,"PDF ban rahi hai… ("+ipItems.length+" pages)","info");
+        var PDFDocument=window.PDFLib.PDFDocument;
+        PDFDocument.create().then(function(doc){
+          var chain=Promise.resolve();
+          ipItems.forEach(function(item){
+            chain=chain.then(function(){
+              var maxDim=2000;
+              var scale=Math.min(1,maxDim/Math.max(item.w,item.h));
+              var c=document.createElement("canvas");
+              c.width=Math.max(1,Math.round(item.w*scale));
+              c.height=Math.max(1,Math.round(item.h*scale));
+              var x=c.getContext("2d");
+              x.fillStyle="#ffffff";x.fillRect(0,0,c.width,c.height);
+              x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+              x.drawImage(item.img,0,0,c.width,c.height);
+              return canvasBlob(c,"image/jpeg",0.88)
+                .then(function(b){return b.arrayBuffer();})
+                .then(function(buf){return doc.embedJpg(buf);})
+                .then(function(embedded){
+                  var A4W=595.28,A4H=841.89;
+                  var orient=el("ipOrient").value;
+                  var landscape=orient==="landscape"||(orient==="auto"&&item.w>item.h);
+                  var pageW=landscape?A4H:A4W,pageH=landscape?A4W:A4H;
+                  var page=doc.addPage([pageW,pageH]);
+                  var fit=el("ipFit").value;
+                  var boxW,boxH;
+                  if(fit==="full"){boxW=pageW;boxH=pageH;}
+                  else if(fit==="center"){boxW=pageW*0.75;boxH=pageH*0.75;}
+                  else{boxW=pageW-72;boxH=pageH-72;}
+                  var s=fit==="full"
+                    ?Math.max(boxW/item.w,boxH/item.h)
+                    :Math.min(boxW/item.w,boxH/item.h);
+                  var dw=item.w*s,dh=item.h*s;
+                  page.drawImage(embedded,{
+                    x:(pageW-dw)/2,y:(pageH-dh)/2,width:dw,height:dh
+                  });
+                });
+            });
+          });
+          return chain.then(function(){return doc.save();});
+        }).then(function(bytes){
+          var blob=new Blob([bytes],{type:"application/pdf"});
+          ipInvalidate();
+          ipResultUrl=URL.createObjectURL(blob);
+          var dl=el("ipDownload");
+          dl.href=ipResultUrl;dl.hidden=false;
+          el("ipPdfSize").textContent=fmtSize(blob.size);
+          el("ipPdfMeta").textContent=ipItems.length+" pages · A4";
+          setStatus(ipStatus,"PDF taiyaar hai! Neeche se download karo.","ok");
+          btn.disabled=false;
+        }).catch(function(){
+          setStatus(ipStatus,"PDF nahi ban payi. Images check karke dobara try karo.","err");
+          btn.disabled=ipItems.length===0;
+        });
+      });
+      ipRender();
+
+      /* ================= 5. PDF MERGE ================= */
+      var pmItems=[];
+      var pmStatus=el("pmStatus");
+      var pmResultUrl=null;
+      function pmInvalidate(){
+        if(pmResultUrl){URL.revokeObjectURL(pmResultUrl);pmResultUrl=null;}
+        el("pmDownload").hidden=true;
+        el("pmOutSize").textContent="—";
+        el("pmOutMeta").textContent="merge ke baad";
+      }
+      function pmRender(){
+        renderFileList(el("pmList"),pmItems,function(){pmInvalidate();pmRender();});
+        var pages=pmItems.reduce(function(a,i){return a+i.pages;},0);
+        el("pmCount").textContent=pmItems.length;
+        el("pmPages").textContent="kul "+pages+" pages";
+        el("pmMerge").disabled=pmItems.length<2;
+        el("pmEmptyHint").hidden=pmItems.length>0;
+      }
+      function pmAddBlob(blob,name){
+        return blob.arrayBuffer().then(function(buf){
+          return window.PDFLib.PDFDocument.load(buf);
+        }).then(function(doc){
+          var pages=doc.getPageCount();
+          pmItems.push({
+            blob:blob,name:name,size:blob.size,pages:pages,
+            meta:pages+" pages · "+fmtSize(blob.size),thumbUrl:null
+          });
+          pmInvalidate();pmRender();
+          return true;
+        }).catch(function(){return false;});
+      }
+      wireDrop(el("pmDrop"),el("pmFile"),function(files){
+        if(!pdfLibReady(pmStatus)) return;
+        var pdfs=files.filter(function(f){
+          return f.type==="application/pdf"||/\.pdf$/i.test(f.name);
+        });
+        if(!pdfs.length){
+          setStatus(pmStatus,"Sirf PDF files chuno.","err");return;
+        }
+        setStatus(pmStatus,pdfs.length+" PDF check ho rahi hain…","info");
+        var chain=Promise.resolve(),added=0,failed=[];
+        pdfs.forEach(function(file){
+          chain=chain.then(function(){
+            return pmAddBlob(file,file.name).then(function(ok){
+              if(ok) added++;else failed.push(file.name);
+            });
+          });
+        });
+        chain.then(function(){
+          if(failed.length){
+            setStatus(pmStatus,added+" PDF add ho gayi. Ye nahi khuli (password/corrupt ho sakti hai): "+failed.join(", "),
+              added?"info":"err");
+          }else{
+            setStatus(pmStatus,added+" PDF add ho gayi. Order set karke merge karo.","ok");
+          }
+        });
+      });
+      el("pmSample").addEventListener("click",function(){
+        if(!pdfLibReady(pmStatus)) return;
+        setStatus(pmStatus,"Sample PDF ban rahi hain…","info");
+        var PDFDocument=window.PDFLib.PDFDocument;
+        var StandardFonts=window.PDFLib.StandardFonts;
+        var rgb=window.PDFLib.rgb;
+        function makeSample(title,pages){
+          return PDFDocument.create().then(function(doc){
+            return doc.embedFont(StandardFonts.HelveticaBold).then(function(font){
+              for(var i=0;i<pages;i++){
+                var page=doc.addPage([595.28,841.89]);
+                page.drawText(title+" — Page "+(i+1),{
+                  x:56,y:760,size:26,font:font,color:rgb(0.04,0.18,0.27)
+                });
+                page.drawText("Ye sample PDF hai, merge try karne ke liye.",{
+                  x:56,y:718,size:14,font:font,color:rgb(0.32,0.41,0.48)
+                });
+              }
+              return doc.save();
+            });
+          }).then(function(bytes){
+            return new Blob([bytes],{type:"application/pdf"});
+          });
+        }
+        Promise.all([makeSample("Sample Document A",2),makeSample("Sample Document B",1)])
+          .then(function(blobs){
+            return pmAddBlob(blobs[0],"sample-document-a.pdf")
+              .then(function(){return pmAddBlob(blobs[1],"sample-document-b.pdf");});
+          })
+          .then(function(){setStatus(pmStatus,"2 sample PDF add ho gayi (kul 3 pages). Ab “PDF Merge karo” dabao.","ok");})
+          .catch(function(){setStatus(pmStatus,"Sample PDF ban nahi payi.","err");});
+      });
+      el("pmMerge").addEventListener("click",function(){
+        if(pmItems.length<2||!pdfLibReady(pmStatus)) return;
+        var btn=el("pmMerge");
+        btn.disabled=true;
+        setStatus(pmStatus,"PDF merge ho rahi hai…","info");
+        var PDFDocument=window.PDFLib.PDFDocument;
+        PDFDocument.create().then(function(out){
+          var chain=Promise.resolve();
+          pmItems.forEach(function(item){
+            chain=chain.then(function(){
+              return item.blob.arrayBuffer()
+                .then(function(buf){return PDFDocument.load(buf);})
+                .then(function(src){
+                  return out.copyPages(src,src.getPageIndices());
+                })
+                .then(function(pages){
+                  pages.forEach(function(p){out.addPage(p);});
+                });
+            });
+          });
+          return chain.then(function(){
+            return out.save().then(function(bytes){
+              return {bytes:bytes,pages:out.getPageCount()};
+            });
+          });
+        }).then(function(result){
+          var blob=new Blob([result.bytes],{type:"application/pdf"});
+          pmInvalidate();
+          pmResultUrl=URL.createObjectURL(blob);
+          var dl=el("pmDownload");
+          dl.href=pmResultUrl;dl.hidden=false;
+          el("pmOutSize").textContent=fmtSize(blob.size);
+          el("pmOutMeta").textContent=result.pages+" pages";
+          setStatus(pmStatus,"Merge ho gaya! Kul "+result.pages+" pages ki PDF taiyaar hai.","ok");
+          btn.disabled=pmItems.length<2;
+        }).catch(function(){
+          setStatus(pmStatus,"Merge nahi ho paya. Koi PDF password wali ya corrupt ho sakti hai.","err");
+          btn.disabled=pmItems.length<2;
+        });
+      });
+      pmRender();
+      /* ================= 6. QR CODE GENERATOR ================= */
+      var qr={type:"text",content:"",valid:false};
+      var qrStatus=el("qrStatus");
+      function qrBuildContent(){
+        if(qr.type==="text"){
+          var text=el("qrText").value.trim();
+          if(!text) return {error:"",hint:"Link ya text likho, QR apne aap ban jayega."};
+          return {content:text};
+        }
+        if(qr.type==="whatsapp"){
+          var code=el("qrWaCode").value.replace(/\D/g,"");
+          var number=el("qrWaNumber").value.replace(/\D/g,"");
+          if(!number) return {error:"",hint:"Apna WhatsApp number bharo, QR apne aap ban jayega."};
+          if(number.length<10||number.length>15)
+            return {error:"WhatsApp number sahi nahi lag raha — 10 digit ka number bharo (country code alag box mein hai)."};
+          if(!code) return {error:"Country code bharo (India ke liye 91)."};
+          var msg=el("qrWaMsg").value.trim();
+          return {content:"https://wa.me/"+code+number+(msg?"?text="+encodeURIComponent(msg):"")};
+        }
+        var upiId=el("qrUpiId").value.trim();
+        if(!upiId) return {error:"",hint:"Apni UPI ID bharo, QR apne aap ban jayega."};
+        if(!/^[\w.\-]{2,}@[a-zA-Z][\w.\-]*$/.test(upiId))
+          return {error:"UPI ID ka format sahi nahi lag raha (e.g. name@bank). Apne UPI app mein check karke bharo."};
+        var params=["pa="+encodeURIComponent(upiId)];
+        var name=el("qrUpiName").value.trim();
+        if(name) params.push("pn="+encodeURIComponent(name));
+        var amount=el("qrUpiAmount").value.trim();
+        if(amount){
+          var amt=parseFloat(amount);
+          if(isNaN(amt)||amt<=0) return {error:"Amount sahi bharo, ya khali chhod do."};
+          params.push("am="+amt.toFixed(2));
+        }
+        params.push("cu=INR");
+        var note=el("qrUpiNote").value.trim();
+        if(note) params.push("tn="+encodeURIComponent(note));
+        return {content:"upi://pay?"+params.join("&")};
+      }
+      function qrDrawCanvas(size){
+        var qrObj=window.qrcode(0,"M");
+        qrObj.addData(qr.content);
+        qrObj.make();
+        var count=qrObj.getModuleCount();
+        var quiet=4;
+        var cell=size/(count+quiet*2);
+        var c=document.createElement("canvas");
+        c.width=size;c.height=size;
+        var x=c.getContext("2d");
+        x.fillStyle=el("qrBg").value;x.fillRect(0,0,size,size);
+        x.fillStyle=el("qrFg").value;
+        for(var r=0;r<count;r++){
+          for(var col=0;col<count;col++){
+            if(qrObj.isDark(r,col)){
+              x.fillRect(
+                Math.floor((col+quiet)*cell),Math.floor((r+quiet)*cell),
+                Math.ceil(cell),Math.ceil(cell)
+              );
+            }
+          }
+        }
+        return c;
+      }
+      function qrRefresh(){
+        var result=qrBuildContent();
+        qr.valid=false;qr.content="";
+        el("qrDownload").disabled=true;
+        el("qrContent").hidden=true;
+        if(result.error){
+          el("qrPreview").innerHTML='<div class="placeholder">Details theek karte hi<br>QR yahan ban jayega</div>';
+          setStatus(qrStatus,result.error,"err");
+          return;
+        }
+        if(!result.content){
+          el("qrPreview").innerHTML='<div class="placeholder">'+(result.hint||"Details bharte hi QR yahan ban jayega")+'</div>';
+          setStatus(qrStatus,"");
+          return;
+        }
+        if(typeof window.qrcode!=="function"){
+          setStatus(qrStatus,"QR wala hissa load nahi ho paya. Internet check karke page refresh karo.","err");
+          return;
+        }
+        qr.content=result.content;
+        try{
+          var canvas=qrDrawCanvas(320);
+          canvas.setAttribute("role","img");
+          canvas.setAttribute("aria-label","QR code preview");
+          el("qrPreview").innerHTML="";
+          el("qrPreview").appendChild(canvas);
+        }catch(e){
+          el("qrPreview").innerHTML='<div class="placeholder">QR nahi ban paya</div>';
+          setStatus(qrStatus,"Text bahut lamba hai — chhota link/text try karo.","err");
+          return;
+        }
+        qr.valid=true;
+        el("qrDownload").disabled=false;
+        var contentEl=el("qrContent");
+        contentEl.hidden=false;
+        contentEl.textContent="QR mein ye hai: "+qr.content;
+        setStatus(qrStatus,
+          qr.type==="upi"
+            ?"QR ban gaya. Istemal se pehle apne UPI app se scan karke ID/amount check zaroor karo."
+            :"QR ban gaya! Phone camera se scan karke test kar sakte ho.","ok");
+      }
+      document.querySelectorAll("[data-qrtype]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          document.querySelectorAll("[data-qrtype]").forEach(function(b){b.setAttribute("aria-pressed","false");});
+          btn.setAttribute("aria-pressed","true");
+          qr.type=btn.dataset.qrtype;
+          el("qrTextFields").hidden=qr.type!=="text";
+          el("qrWaFields").hidden=qr.type!=="whatsapp";
+          el("qrUpiFields").hidden=qr.type!=="upi";
+          qrRefresh();
+        });
+      });
+      ["qrText","qrWaCode","qrWaNumber","qrWaMsg","qrUpiId","qrUpiName","qrUpiAmount","qrUpiNote","qrFg","qrBg"]
+        .forEach(function(id){
+          el(id).addEventListener("input",qrRefresh);
+        });
+      el("qrDownload").addEventListener("click",function(){
+        if(!qr.valid) return;
+        var size=parseInt(el("qrSize").value,10)||512;
+        try{
+          var canvas=qrDrawCanvas(size);
+          canvasBlob(canvas,"image/png").then(function(blob){
+            var names={text:"qr-code.png",whatsapp:"whatsapp-qr.png",upi:"upi-qr.png"};
+            downloadBlob(blob,names[qr.type]||"qr-code.png");
+            setStatus(qrStatus,"QR PNG download ho gaya ("+size+" × "+size+" px).","ok");
+          });
+        }catch(e){
+          setStatus(qrStatus,"QR download nahi ho paya. Dobara try karo.","err");
+        }
+      });
+      qrRefresh();
+    })();
+    </script>
+  </body>
+</html>
